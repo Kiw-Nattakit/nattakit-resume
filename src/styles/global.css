@@ -1,0 +1,219 @@
+/**
+ * Global styles — โครงสร้าง/แอนิเมชันเท่านั้น
+ * ห้าม Hardcode สี: ทุกสีมาจาก CSS Variables ที่ inject จาก AntD Design Token ใน MainLayout
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* ไม่ใส่ scroll-padding-top ที่นี่ เพราะจะรวมกับ .cyber-section { scroll-margin-top }
+     แล้ว offset ซ้อนกันเป็น 2 เท่า (ทำให้ Scroll ไปไม่ถึง Section) */
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background-color: var(--cyber-color-bg-layout);
+  color: var(--cyber-color-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--cyber-color-primary-ambient);
+  color: var(--cyber-color-text);
+}
+
+/* Custom scrollbar (token-driven) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--cyber-color-bg-layout);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--cyber-color-border);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cyber-color-primary);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ===== Hero Background Ambient Glow (Spec section 3.2) ===== */
+.cyber-hero-glow {
+  position: absolute;
+  inset: -80px -40px -40px -40px;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle at 70% 20%,
+    var(--cyber-color-primary-ambient) 0%,
+    transparent 60%
+  );
+}
+
+/* ===== Card Hover Glow Effect (Spec section 3.1) ===== */
+.cyber-card {
+  transition: all 0.3s ease;
+}
+
+.cyber-card:hover {
+  border-color: var(--cyber-color-primary) !important;
+  box-shadow: 0 0 20px var(--cyber-color-primary-glow) !important;
+}
+
+.cyber-card--static:hover {
+  border-color: var(--cyber-color-border) !important;
+  box-shadow: none !important;
+}
+
+/* ===== Hero Featured Card (Spec section 3.3) ===== */
+.cyber-card--featured {
+  border-color: var(--cyber-color-primary-border) !important;
+  box-shadow: 0 0 24px var(--cyber-color-primary-soft) !important;
+}
+
+.cyber-card--featured:hover {
+  border-color: var(--cyber-color-primary) !important;
+  box-shadow: 0 0 20px var(--cyber-color-primary-glow) !important;
+}
+
+/* ===== Reveal animation ===== */
+@keyframes cyberFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cyber-reveal {
+  animation: cyberFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cyberBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.cyber-cursor {
+  display: inline-block;
+  width: 0.6ch;
+  margin-left: 2px;
+  animation: cyberBlink 1.1s steps(1, end) infinite;
+}
+
+/* ===== Nav link hover ===== */
+.cyber-nav-link {
+  position: relative;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--cyber-color-text-secondary);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.cyber-nav-link:hover {
+  color: var(--cyber-color-primary-hover);
+  background: var(--cyber-color-menu-selected-bg);
+}
+
+.cyber-nav-link[data-active='true'] {
+  color: var(--cyber-color-primary-hover);
+  background: var(--cyber-color-menu-selected-bg);
+}
+
+.cyber-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--cyber-color-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+
+.cyber-nav-link[data-active='true']::after {
+  transform: scaleX(1);
+}
+
+/* ===== Section anchors =====
+   offset เดียว = Header 64px + ระยะหายใจ 20px = 84px
+   (ใช้กับทั้ง scrollIntoView และการ jump ตาม hash) */
+.cyber-section {
+  scroll-margin-top: 84px;
+}
+
+/* ===== Tag hover ===== */
+.cyber-tag {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cyber-tag:hover {
+  border-color: var(--cyber-color-primary) !important;
+  box-shadow: 0 0 12px var(--cyber-color-primary-glow);
+}
+
+/* ===== Drawer nav ===== */
+.cyber-drawer-link {
+  display: block;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--cyber-color-border);
+  color: var(--cyber-color-text);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.cyber-drawer-link:hover,
+.cyber-drawer-link[data-active='true'] {
+  border-color: var(--cyber-color-primary);
+  background: var(--cyber-color-menu-selected-bg);
+  color: var(--cyber-color-primary-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cyber-reveal,
+  .cyber-card,
+  .cyber-cursor {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ===== Timeline dot neon ring ===== */
+.cyber-timeline .ant-timeline-item-head {
+  box-shadow: 0 0 10px var(--cyber-color-primary-glow);
+}

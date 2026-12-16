@@ -1,0 +1,26 @@
+import React from 'react';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import MainLayout from './layout/MainLayout/MainLayout';
+import Resume from './components/Resume/Resume';
+
+/**
+ * Application Router — รวม Route Path ทั้งหมดของแอปไว้ที่ไฟล์นี้
+ */
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: (
+      <MainLayout>
+        <Resume />
+      </MainLayout>
+    ),
+  },
+  {
+    path: '*',
+    element: <Navigate to="/" replace />,
+  },
+]);
+
+export const AppRouter: React.FC = () => <RouterProvider router={router} />;
+
+export default AppRouter;
