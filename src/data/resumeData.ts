@@ -248,8 +248,8 @@ export const resumeData: ResumeData = {
     { key: 'about', label: 'About', href: '#about' },
     { key: 'experience', label: 'Experience', href: '#experience' },
     { key: 'projects', label: 'Projects', href: '#projects' },
-    { key: 'skills', label: 'Skills', href: '#skills' },
-    { key: 'certificates', label: 'Certificates', href: '#certificates' },
+    // เลื่อนไปที่หัวข้อ 04 / EDUCATION & CREDENTIALS (Education + Certificates อยู่ بخشเดียวกัน)
+    { key: 'certificates', label: 'Certificates', href: '#education' },
   ],
 };
 

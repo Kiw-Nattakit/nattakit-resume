@@ -6,20 +6,26 @@ import Resume from './components/Resume/Resume';
 /**
  * Application Router — รวม Route Path ทั้งหมดของแอปไว้ที่ไฟล์นี้
  */
-const router = createBrowserRouter([
+const router = createBrowserRouter(
+  [
+    {
+      path: '/',
+      element: (
+        <MainLayout>
+          <Resume />
+        </MainLayout>
+      ),
+    },
+    {
+      path: '*',
+      element: <Navigate to="/" replace />,
+    },
+  ],
   {
-    path: '/',
-    element: (
-      <MainLayout>
-        <Resume />
-      </MainLayout>
-    ),
+    // รองรับทั้ง Cloudflare Pages (base '/') และ GitHub Pages project site (base '/nattakit-resume/')
+    basename: import.meta.env.BASE_URL,
   },
-  {
-    path: '*',
-    element: <Navigate to="/" replace />,
-  },
-]);
+);
 
 export const AppRouter: React.FC = () => <RouterProvider router={router} />;
 

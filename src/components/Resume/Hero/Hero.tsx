@@ -56,6 +56,9 @@ export const Hero: React.FC<HeroProps> = ({ personal, summary, coreTechTags, met
     { key: 'email', icon: <Mail size={16} />, label: 'Email', value: personal.email },
   ];
 
+  // รองรับการ deploy ทั้งที่ root (Cloudflare Pages) และ subpath (GitHub Pages)
+  const resumePdfUrl = `${import.meta.env.BASE_URL}${personal.resumePdfPath.replace(/^\//, '')}`;
+
   const iconButtonStyle: React.CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
@@ -268,7 +271,7 @@ export const Hero: React.FC<HeroProps> = ({ personal, summary, coreTechTags, met
               <Button
                 type="primary"
                 size="large"
-                href={personal.resumePdfPath}
+                href={resumePdfUrl}
                 target="_blank"
                 rel="noreferrer noopener"
                 icon={<Download size={18} />}
