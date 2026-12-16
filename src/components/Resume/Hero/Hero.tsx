@@ -198,17 +198,19 @@ export const Hero: React.FC<HeroProps> = ({ personal, summary, coreTechTags, met
                   <GitHubIcon size={16} color={token.colorTextSecondary} />
                 </a>
               </Tooltip>
-              <Tooltip title="LinkedIn">
-                <a
-                  href={personal.linkedinUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  aria-label="LinkedIn Profile"
-                  style={iconButtonStyle}
-                >
-                  <LinkedInIcon size={16} color={token.colorTextSecondary} />
-                </a>
-              </Tooltip>
+              {personal.linkedinUrl && (
+                <Tooltip title="LinkedIn">
+                  <a
+                    href={personal.linkedinUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    aria-label="LinkedIn Profile"
+                    style={iconButtonStyle}
+                  >
+                    <LinkedInIcon size={16} color={token.colorTextSecondary} />
+                  </a>
+                </Tooltip>
+              )}
             </div>
           </div>
         </Card>

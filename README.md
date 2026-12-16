@@ -9,6 +9,14 @@ Single-Page Resume Landing Page สำหรับ **Nattakit Chotiwilaiwan** �
 - **Cyberpunk Design Token System** — ใช้ AntD `ConfigProvider` + `theme.useToken()` 100% (ไม่มี Hardcode สีใน Component/CSS) พร้อม `theme.darkAlgorithm`
 - **Responsive** — Sticky Header + Smooth Scroll + Scroll Spy, Mobile Hamburger + Drawer, Grid ปรับตาม Breakpoint
 - **Read-only Certificates** — ไม่มีปุ่มเพิ่มข้อมูลบนหน้าเว็บ; Array ว่างจะแสดง Empty State Card อัตโนมัติ
+- **SEO & Social Preview** — Open Graph / Twitter Card + JSON-LD `Person` schema + OG image (`public/og-image.png`)
+- **Print-ready CV** — `@media print` (A4, พื้นขาว-ดำ, ซ่อน Header/ปุ่ม) กด `Ctrl+P` → Save as PDF ได้จากข้อมูลชุดเดียวกับเว็บ
+
+### สร้าง OG Image ใหม่
+
+```bash
+node scripts/generate-og-image.mjs   # → public/og-image.png (1200x630)
+```
 
 ## 🧱 Project Structure
 

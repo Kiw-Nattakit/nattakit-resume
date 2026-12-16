@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, Col, Row, Tag, theme, Typography } from 'antd';
-import { Lock } from 'lucide-react';
+import { Lock, Users } from 'lucide-react';
 import type { ProjectItem } from '../../../data/resumeData';
 import { withAlpha } from '../../../styles/styleUtils';
 import SectionHeading from '../shared/SectionHeading/SectionHeading';
@@ -41,24 +41,52 @@ export const Projects: React.FC<ProjectsProps> = ({ projects }) => {
                   {project.name}
                 </Typography.Title>
 
-                {project.isConfidential && (
-                  <Tag
-                    className="cyber-tag"
-                    icon={<Lock size={12} style={{ marginRight: 4, verticalAlign: '-2px' }} />}
-                    style={{
-                      fontFamily: token.fontFamilyCode,
-                      fontSize: token.fontSizeSM,
-                      color: token.colorWarning,
-                      background: withAlpha(token.colorWarning, 0.12),
-                      borderColor: withAlpha(token.colorWarning, 0.35),
-                      borderRadius: token.borderRadius,
-                      marginInlineEnd: 0,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    Confidential / Enterprise
-                  </Tag>
-                )}
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: token.marginXXS,
+                  }}
+                >
+                  {project.isConfidential && (
+                    <Tag
+                      className="cyber-tag"
+                      icon={<Lock size={12} style={{ marginRight: 4, verticalAlign: '-2px' }} />}
+                      style={{
+                        fontFamily: token.fontFamilyCode,
+                        fontSize: token.fontSizeSM,
+                        color: token.colorWarning,
+                        background: withAlpha(token.colorWarning, 0.12),
+                        borderColor: withAlpha(token.colorWarning, 0.35),
+                        borderRadius: token.borderRadius,
+                        marginInlineEnd: 0,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      Confidential / Enterprise
+                    </Tag>
+                  )}
+
+                  {project.teamSize && (
+                    <Tag
+                      className="cyber-tag"
+                      icon={<Users size={12} style={{ marginRight: 4, verticalAlign: '-2px' }} />}
+                      style={{
+                        fontFamily: token.fontFamilyCode,
+                        fontSize: token.fontSizeSM,
+                        color: token.colorInfo,
+                        background: withAlpha(token.colorInfo, 0.12),
+                        borderColor: withAlpha(token.colorInfo, 0.35),
+                        borderRadius: token.borderRadius,
+                        marginInlineEnd: 0,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {project.teamSize}
+                    </Tag>
+                  )}
+                </div>
               </div>
 
               <Typography.Paragraph

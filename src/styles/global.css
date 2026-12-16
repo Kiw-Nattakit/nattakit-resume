@@ -200,6 +200,121 @@ a {
   color: var(--cyber-color-primary-hover);
 }
 
+/* =====================================================================
+   PRINT / SAVE AS PDF (A4) — พื้นขาว-ดำ, ซ่อน Header/ปุ่ม/Glow
+   หมายเหตุ: สีขาว-ดำใน @media print เป็นค่าสำหรับงานพิมพ์โดยเฉพาะ
+   (หน้าจอยังใช้ AntD Design Token 100% ตามเดิม)
+   ===================================================================== */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  #root {
+    min-height: auto;
+  }
+
+  /* ซ่อน Header, ปุ่มทั้งหมด (Download/Copy/Back to top), Glow และ Animation */
+  .ant-layout-header,
+  .cyber-hero-glow,
+  button,
+  .ant-btn {
+    display: none !important;
+  }
+
+  .cyber-reveal,
+  .cyber-card,
+  .cyber-cursor {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ant-layout,
+  .ant-layout-content {
+    background: #ffffff !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* บังคับตัวอักษรเป็นสีเข้ม อ่านง่ายบนกระดาษ */
+  body,
+  .ant-typography,
+  .ant-typography *,
+  p,
+  li,
+  span,
+  strong,
+  a {
+    color: #111827 !important;
+    text-shadow: none !important;
+  }
+
+  /* การ์ด: พื้นขาว เส้นขอบเทา ไม่มีเงา/Glow */
+  .ant-card,
+  .cyber-card,
+  .cyber-card:hover,
+  .cyber-card--featured,
+  .cyber-card--featured:hover {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Tag */
+  .ant-tag,
+  .ant-tag:hover {
+    background: #f3f4f6 !important;
+    border-color: #9ca3af !important;
+    box-shadow: none !important;
+  }
+
+  .ant-tag,
+  .ant-tag * {
+    color: #111827 !important;
+  }
+
+  /* Timeline */
+  .ant-timeline-item-tail {
+    border-inline-start-color: #9ca3af !important;
+  }
+
+  .ant-timeline-item-head {
+    background: #ffffff !important;
+    border-color: #111827 !important;
+    box-shadow: none !important;
+  }
+
+  /* Link/Footnote */
+  a {
+    text-decoration: none !important;
+  }
+
+  svg {
+    color: #111827 !important;
+    filter: none !important;
+  }
+
+  .cyber-section {
+    scroll-margin-top: 0;
+  }
+
+  /* ลดช่องว่างระหว่าง Section ให้ประหยัดกระดาษ */
+  #root > .ant-layout > .ant-layout-content > div {
+    gap: 20px !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

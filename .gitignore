@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 target
+
+# Standalone Rust DDD demo project (แยก repo ต่างหาก ไม่ให้ปนกับ resume repo)
+rust-ddd-demo/

@@ -20,7 +20,8 @@ export interface PersonalInfo {
   email: string;
   resumePdfPath: string;
   githubUrl: string;
-  linkedinUrl: string;
+  /** ไม่บังคับ: ถ้าไม่ระบุ จะไม่แสดงลิงก์ LinkedIn บนหน้าเว็บ */
+  linkedinUrl?: string;
 }
 
 export interface HighlightMetric {
@@ -56,6 +57,8 @@ export interface ProjectItem {
   description: string;
   tags: string[];
   isConfidential: boolean;
+  /** ไม่บังคับ: ขนาดทีม / ลักษณะการทำงาน เช่น "Team of 2", "Solo Developer" */
+  teamSize?: string;
 }
 
 export interface EducationItem {
@@ -105,8 +108,7 @@ export const resumeData: ResumeData = {
     phone: '095-669-5752',
     email: 'ppzzaaqqzzaa@gmail.com',
     resumePdfPath: '/Nattakit_Chotiwilaiwan_Resume.pdf',
-    githubUrl: 'https://github.com/',
-    linkedinUrl: 'https://www.linkedin.com/',
+    githubUrl: 'https://github.com/Kiw-Nattakit',
   },
 
   metrics: [
@@ -150,12 +152,28 @@ export const resumeData: ResumeData = {
       skills: ['Node.js', 'Express', 'PHP (CodeIgniter 4)', 'Rust (RESTful APIs & DDD)'],
     },
     {
+      category: 'Architecture',
+      skills: ['Domain-Driven Design (DDD)', 'Clean Architecture', 'Microservices'],
+    },
+    {
+      category: 'API & Security',
+      skills: ['REST API Design', 'GraphQL', 'Authentication (JWT / OAuth)'],
+    },
+    {
       category: 'Databases',
-      skills: ['PostgreSQL', 'MySQL'],
+      skills: ['PostgreSQL', 'MySQL', 'Database Design', 'Indexing', 'Query Optimization'],
+    },
+    {
+      category: 'Testing',
+      skills: ['Unit Testing', 'Jest / Vitest', 'Rust (cargo test)'],
     },
     {
       category: 'DevOps & Tools',
       skills: ['Docker', 'Git', 'GitHub', 'Postman', 'Railway', 'AWS (Basic)'],
+    },
+    {
+      category: 'Process & Collaboration',
+      skills: ['Agile', 'Git Flow', 'Code Review', 'System Analysis', 'Requirement Gathering'],
     },
     {
       category: 'Familiarity / Exploring',
@@ -204,6 +222,7 @@ export const resumeData: ResumeData = {
         'Spearheaded business requirements analysis and frontend implementation while collaborating on backend service integration.',
       tags: ['React', 'TypeScript', 'System Analysis', 'Enterprise'],
       isConfidential: true,
+      teamSize: 'Team of 2',
     },
     {
       id: 'proj-hicrew',
@@ -212,6 +231,7 @@ export const resumeData: ResumeData = {
         'Contributed to a specialized platform delivering satellite internet connectivity to corporate clients and mass-market users at sea, implementing backend RESTful APIs with Domain-Driven Design (DDD).',
       tags: ['Rust', 'DDD', 'RESTful API', 'Maritime Tech'],
       isConfidential: true,
+      teamSize: 'Team of 2',
     },
     {
       id: 'proj-erp',
@@ -220,6 +240,7 @@ export const resumeData: ResumeData = {
         'Delivered full-stack features across core modules: Inventory Tracking, Job Order management, and Human Resource Management (HRM).',
       tags: ['Full-Stack', 'ERP', 'PostgreSQL', 'PHP / Node.js'],
       isConfidential: true,
+      teamSize: 'Solo Developer',
     },
   ],
 

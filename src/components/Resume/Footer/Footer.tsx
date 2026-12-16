@@ -130,16 +130,18 @@ export const Footer: React.FC<FooterProps> = ({ personal, brandLogoText }) => {
           <GitHubIcon size={14} color={token.colorPrimary} />
           GitHub
         </a>
-        <a
-          href={personal.linkedinUrl}
-          target="_blank"
-          rel="noreferrer noopener"
-          style={linkStyle}
-          className="cyber-tag"
-        >
-          <LinkedInIcon size={14} color={token.colorPrimary} />
-          LinkedIn
-        </a>
+        {personal.linkedinUrl && (
+          <a
+            href={personal.linkedinUrl}
+            target="_blank"
+            rel="noreferrer noopener"
+            style={linkStyle}
+            className="cyber-tag"
+          >
+            <LinkedInIcon size={14} color={token.colorPrimary} />
+            LinkedIn
+          </a>
+        )}
       </div>
 
       <div
