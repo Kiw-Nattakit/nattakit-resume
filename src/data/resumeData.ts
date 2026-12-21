@@ -59,6 +59,8 @@ export interface ProjectItem {
   isConfidential: boolean;
   /** ไม่บังคับ: ขนาดทีม / ลักษณะการทำงาน เช่น "Team of 2", "Solo Developer" */
   teamSize?: string;
+  /** ไม่บังคับ: path รูปโปรเจกต์ (relative กับ BASE_URL หรือ URL เต็ม) — ถ้าไม่ระบุจะแสดง Placeholder */
+  image?: string;
 }
 
 export interface EducationItem {
@@ -268,9 +270,7 @@ export const resumeData: ResumeData = {
   navItems: [
     { key: 'about', label: 'About', href: '#about' },
     { key: 'experience', label: 'Experience', href: '#experience' },
-    { key: 'projects', label: 'Projects', href: '#projects' },
-    // เลื่อนไปที่หัวข้อ 04 / EDUCATION & CREDENTIALS (Education + Certificates อยู่ بخشเดียวกัน)
-    { key: 'certificates', label: 'Certificates', href: '#education' },
+    { key: 'certificates', label: 'Certificates', href: '#certificates' },
   ],
 };
 

@@ -1,55 +1,68 @@
-# Resume Landing Page — Theme 03: Cyberpunk / Creative Dev
+# Resume & Portfolio — Theme 03: Cyberpunk / Creative Dev
 
-Single-Page Resume Landing Page สำหรับ **Nattakit Chotiwilaiwan** สร้างด้วย **React + Vite + TypeScript + Ant Design (v6)** โดยใช้ข้อมูลแบบ Static (Git as Source of Truth) ไม่มี Backend / Database / Frontend Admin
+เว็บ Resume + Portfolio ส่วนตัวของ **Nattakit Chotiwilaiwan** สร้างด้วย **React + Vite + TypeScript + Ant Design (v6)** โดยใช้ข้อมูลแบบ Static (Git as Source of Truth) ไม่มี Backend / Database / Frontend Admin
+
+- **Resume:** https://kiw-nattakit.github.io/nattakit-resume/
+- **Portfolio:** https://kiw-nattakit.github.io/nattakit-resume/portfolio
 
 ## ✨ Features
 
-- **Git-Driven Static Data** — ข้อมูลทั้งหมดอยู่ใน `src/data/resumeData.ts` แก้ไขไฟล์เดียวแล้ว `git push` เพื่อ Auto-Deploy
-- **Dynamic Rendering** — เพิ่ม/ลบรายการใน Array ของ Experience, Projects, Skills, Education, Certificates แล้ว UI อัปเดตอัตโนมัติ
-- **Cyberpunk Design Token System** — ใช้ AntD `ConfigProvider` + `theme.useToken()` 100% (ไม่มี Hardcode สีใน Component/CSS) พร้อม `theme.darkAlgorithm`
-- **Responsive** — Sticky Header + Smooth Scroll + Scroll Spy, Mobile Hamburger + Drawer, Grid ปรับตาม Breakpoint
+- **Git-Driven Static Data** — ข้อมูล Resume อยู่ที่ `src/data/resumeData.ts`, ข้อมูล Portfolio อยู่ที่ `src/data/portfolioData.ts` แก้ไขแล้ว commit + push เพื่อ Auto-Deploy
+- **Dynamic Rendering** — เพิ่ม/ลบรายการใน Array ของ Experience, Projects, Skills, Education, Certificates, Case Studies, Open Source แล้ว UI อัปเดตอัตโนมัติ
+- **Cyberpunk Design Token System** — ใช้ AntD `ConfigProvider` + `theme.useToken()` 100% (ไม่มี Hardcode สีใน Component/CSS บนหน้าจอ) พร้อม `theme.darkAlgorithm` ตาม `theme_03_antd_token_config_spec.md`
+- **2 Pages** — `/` (Resume) · `/resume` (alias) · `/portfolio` (Case Studies + Open Source) พร้อมปุ่มสลับหน้าใน Header
+- **Responsive** — Sticky Header + Smooth Scroll + Scroll Spy, Mobile Hamburger + Drawer (breakpoint `lg` 992px), Grid ปรับตาม Breakpoint
 - **Read-only Certificates** — ไม่มีปุ่มเพิ่มข้อมูลบนหน้าเว็บ; Array ว่างจะแสดง Empty State Card อัตโนมัติ
+- **Portfolio Case Studies** — Drawer แสดง Problem → Approach → Challenges & Decisions → Architecture (layer diagram) → Tech Stack → Results / Current Progress; รองรับ `In Progress` badge และ `repoUrl`
 - **SEO & Social Preview** — Open Graph / Twitter Card + JSON-LD `Person` schema + OG image (`public/og-image.png`)
 - **Print-ready CV** — `@media print` (A4, พื้นขาว-ดำ, ซ่อน Header/ปุ่ม) กด `Ctrl+P` → Save as PDF ได้จากข้อมูลชุดเดียวกับเว็บ
-
-### สร้าง OG Image ใหม่
-
-```bash
-node scripts/generate-og-image.mjs   # → public/og-image.png (1200x630)
-```
 
 ## 🧱 Project Structure
 
 ```text
 .
+├── index.html                           # SEO / OG / Twitter / JSON-LD + Google Fonts
 ├── public/
-│   ├── Nattakit_Chotiwilaiwan_Resume.pdf   # ไฟล์ Resume สำหรับปุ่ม Download (แทนที่ด้วยไฟล์จริง)
-│   ├── _redirects                          # SPA fallback สำหรับ Cloudflare Pages
-│   └── favicon.svg
+│   ├── Nattakit_Chotiwilaiwan_Resume.pdf  # ไฟล์ Resume จริง (ปุ่ม Download)
+│   ├── og-image.png                      # OG image 1200×630
+│   ├── favicon.svg
+│   ├── _redirects                        # SPA fallback (Cloudflare Pages)
+│   └── My-Picture.jpg                    # รูปโปรไฟล์ (ยังไม่ถูกใช้ใน UI)
+├── scripts/
+│   └── generate-og-image.mjs             # สร้าง og-image.png (Node ล้วน)
 ├── src/
-│   ├── main.tsx                            # Entry: ConfigProvider (cyberTheme) + AntD App
-│   ├── index.tsx                           # App Router (รวม Route Path ทั้งหมด)
+│   ├── main.tsx                          # ConfigProvider (cyberpunkThemeConfig) + AntD App
+│   ├── index.tsx                         # Router: /, /resume, /portfolio, *
 │   ├── data/
-│   │   └── resumeData.ts                   # ⭐ Single Source of Truth ของข้อมูล Resume
+│   │   ├── resumeData.ts                 # ⭐ ข้อมูล Resume
+│   │   └── portfolioData.ts              # ⭐ ข้อมูล Portfolio (caseStudies / openSource / navItems)
 │   ├── layout/
-│   │   ├── Header/Header.tsx               # Sticky Header + Nav + Mobile Drawer
-│   │   └── MainLayout/MainLayout.tsx       # Layout (Header + Content) + Token → CSS Variables
+│   │   ├── Header/Header.tsx             # Sticky Header + Nav + Page Switch + Mobile Drawer + Scroll Spy
+│   │   └── MainLayout/MainLayout.tsx     # Layout (Header + Content) + Token → CSS Variables
 │   ├── styles/
-│   │   ├── theme.ts                        # Cyberpunk AntD ThemeConfig & Palette
-│   │   ├── styleUtils.ts                   # withAlpha() helper (แปลง Token เป็น rgba)
-│   │   └── global.css                      # Reset / Animation / Hover Effect (ใช้ CSS Variables จาก Token)
+│   │   ├── theme.ts                      # Cyberpunk AntD ThemeConfig & Palette
+│   │   ├── styleUtils.ts                 # withAlpha() helper
+│   │   └── global.css                    # Reset / Animations / Hover glow / Page switch / Print CSS
 │   └── components/
-│       └── Resume/
-│           ├── Resume.tsx                  # ประกอบทุก Section
-│           ├── Hero/Hero.tsx               # 01 / ABOUT ME
-│           ├── Experience/Experience.tsx   # 02 / PROFESSIONAL EXPERIENCE
-│           ├── Projects/Projects.tsx       # 03 / KEY PROJECTS
-│           ├── Skills/Skills.tsx           # 03 / TECH STACK
-│           ├── Education/Education.tsx     # 04 / EDUCATION
-│           ├── Certificates/Certificates.tsx # 04 / CERTIFICATES (Read-only)
-│           ├── Footer/Footer.tsx           # Contact + Copyright (ใน Content)
-│           └── shared/                     # SectionHeading, BrandIcons
+│       ├── Resume/
+│       │   ├── Resume.tsx
+│       │   ├── Hero/Hero.tsx             # 01 / ABOUT ME
+│       │   ├── Experience/Experience.tsx # 02 / PROFESSIONAL EXPERIENCE
+│       │   ├── Projects/Projects.tsx     # 03 / KEY PROJECTS
+│       │   ├── Skills/Skills.tsx         # 03 / TECH STACK
+│       │   ├── Education/Education.tsx   # 04 / EDUCATION
+│       │   ├── Certificates/Certificates.tsx # 04 / CERTIFICATES (Read-only)
+│       │   ├── Footer/Footer.tsx         # Contact + Copyright (ใน Content)
+│       │   └── shared/                   # SectionHeading, BrandIcons
+│       └── Portfolio/
+│           ├── Portfolio.tsx             # หน้าหลัก Portfolio
+│           ├── Hero/Hero.tsx             # 01 / OVERVIEW
+│           ├── FeaturedWork/             # 02 / FEATURED CASE STUDIES + Case Study Drawer
+│           └── OpenSource/OpenSource.tsx # 03 / OPEN SOURCE & LABS (erp-be)
+└── .github/workflows/deploy.yml          # GitHub Pages deploy (pnpm)
 ```
+
+> เอกสารสเปกฉบับเต็ม + Change Log อยู่ใน [`resume_landing_page_prompt_data_spec.md`](./resume_landing_page_prompt_data_spec.md) (ส่วนที่ 4)
 
 ## 🚀 Development
 
@@ -65,17 +78,27 @@ pnpm preview      # Preview production build
 pnpm lint         # oxlint
 ```
 
-เวอร์ชันที่ล็อกไว้ให้เสถียร: **Vite 7.3.x + @vitejs/plugin-react 5.2.x + TypeScript 5.9.x** (ต้องใช้ Node.js >= 20.19)
+เวอร์ชันที่ล็อกไว้ให้เสถียร: **Vite 7.3.x + @vitejs/plugin-react 5.2.x + TypeScript 5.9.x + Ant Design 6.x** (ต้องใช้ Node.js >= 20.19)
 
-ถ้ามี Vite global ติดตั้งอยู่ ให้ลบออกหรือเลี่ยงการเรียกใช้:
+### สร้าง OG Image ใหม่
 
 ```bash
-npm uninstall -g vite
+node scripts/generate-og-image.mjs   # → public/og-image.png (1200x630)
 ```
 
-## ✏️ การอัปเดตข้อมูล Resume
+## ✏️ การอัปเดตข้อมูล
 
-แก้ไขเฉพาะไฟล์ `src/data/resumeData.ts` แล้ว commit + push:
+### Resume
+แก้ไข `src/data/resumeData.ts` แล้ว commit + push:
+- เพิ่ม/แก้ Experience, Projects, Skills, Education
+- เพิ่ม Certificate: เติม Object ใน `resumeData.certificates` ตาม Schema `{ id, title, issuer, issueDate, credentialUrl?, skills? }` แล้ว UI จะเปลี่ยนจาก Empty State เป็น Grid อัตโนมัติ
+- LinkedIn: ใส่ `linkedinUrl` ได้ถ้ามี (ถ้าไม่ใส่จะซ่อนไอคอน/ลิงก์อัตโนมัติ)
+
+### Portfolio
+แก้ไข `src/data/portfolioData.ts`:
+- `profile` — headline / intro / focusAreas
+- `caseStudies` — เพิ่ม/แก้ Case Study (รองรับ `status: 'in-progress'`, `repoUrl`, `challenges`, `architectureLayers`)
+- `openSource` — โปรเจกต์ public บน GitHub (ปัจจุบันคือ `Kiw-Nattakit/erp-be`)
 
 ```bash
 git add .
@@ -83,34 +106,13 @@ git commit -m "chore: update resume data"
 git push origin main
 ```
 
-### เพิ่ม Certificate ใหม่
+## ☁️ Deploy (GitHub Pages — อัตโนมัติ)
 
-เติม Object ตาม Schema นี้ใน `resumeData.certificates` แล้ว UI จะเปลี่ยนจาก Empty State เป็น Grid อัตโนมัติ:
+Workflow: `.github/workflows/deploy.yml` (ทำงานเมื่อ push เข้า `main`)
 
-```ts
-{
-  id: 'cert-aws-ccp',
-  title: 'AWS Certified Cloud Practitioner',
-  issuer: 'Amazon Web Services',
-  issueDate: '2025',
-  credentialUrl: 'https://example.com/credential',
-  skills: ['AWS', 'Cloud'],
-}
-```
+1. Push โค้ดขึ้น GitHub Repository (repo: `Kiw-Nattakit/nattakit-resume`)
+2. ไปที่ **Settings → Pages → Build and deployment → Source: GitHub Actions**
+3. ทุกครั้งที่ push ขึ้น `main`: workflow จะรัน `pnpm install --frozen-lockfile` → `pnpm build` → คัดลอก `dist/index.html` เป็น `dist/404.html` (SPA fallback) → deploy ขึ้น GitHub Pages
 
-### แทนที่ไฟล์ Resume PDF
-
-วางไฟล์ PDF จริงทับที่ `public/Nattakit_Chotiwilaiwan_Resume.pdf`
-(ไฟล์ปัจจุบันเป็น Placeholder เพื่อให้ปุ่ม Download ทำงานได้)
-
-## ☁️ Deploy ขึ้น Cloudflare Pages
-
-1. Push โค้ดขึ้น GitHub Repository (Private ได้)
-2. ไปที่ **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**
-3. เลือก Repository และตั้งค่า:
-   - **Framework preset:** `Vite`
-   - **Build command:** `npm run build`
-   - **Output directory:** `dist`
-4. กด **Save and Deploy**
-
-ทุกครั้งที่ push ขึ้น branch `main` Cloudflare Pages จะ build และ deploy อัตโนมัติพร้อม Free SSL และ Global CDN
+> `vite.config.ts` ตั้ง `base: '/nattakit-resume/'` และ router ใช้ `basename: import.meta.env.BASE_URL` จึงรองรับ GitHub Pages project site
+> ถ้าต้องการย้ายไป Cloudflare Pages: Build command `pnpm build`, Output directory `dist` (มี `public/_redirects` เตรียมไว้แล้ว) — อย่าลืมปรับ `base` เป็น `/` หาก deploy ที่ root

@@ -136,3 +136,263 @@
    * เชื่อมต่อบัญชี GitHub เข้ากับ **Cloudflare Workers & Pages**
    * เลือก Framework preset เป็น **Vite** (`Build command: npm run build`, `Output directory: dist`)
    * ทุกครั้งที่มีการ Push โค้ดขึ้น Branch `main` ตัว Cloudflare Pages จะทำการ Build และอัปเดตหน้าเว็บจริงให้อัตโนมัติพร้อม Free SSL และ Global CDN
+
+---
+
+## ส่วนที่ 4: As-Built Specification & Change Log (สรุปสิ่งที่สร้าง/แก้ไขจริง)
+
+> **หมายเหตุ:** ส่วนที่ 1–3 ด้านบนคือ requirement ตั้งต้น (คงไว้เป็น reference) — ส่วนนี้บันทึกสิ่งที่ implement จริงใน repo, สิ่งที่เปลี่ยนแปลงจากสเปกเดิม, และประวัติการแก้ไขทั้งหมด
+> อัปเดตล่าสุด: ธันวาคม 2026
+
+### 4.1 Tech Stack & Versions (ล็อกแล้ว)
+
+| รายการ | เวอร์ชัน / ค่า | หมายเหตุ |
+| :--- | :--- | :--- |
+| React / React DOM | `^19.3.1` | |
+| Vite | `^7.3.8` | เปลี่ยนจาก Vite 8/rolldown → Vite 7 (Rollup + esbuild) เพื่อความเสถียร |
+| `@vitejs/plugin-react` | `^5.2.0` | |
+| TypeScript | `~5.9.3` | strict mode |
+| Ant Design | `^6.7.4` | สเปกเดิมเขียน v5+ — ติดตั้งเป็น v6 |
+| `lucide-react` | `^1.92.0` | ไม่มี brand icons (GitHub/LinkedIn ใช้ inline SVG) |
+| `react-router-dom` | `^7.18.7` | เพิ่มเข้ามาสำหรับ `/portfolio` |
+| Lint | `oxlint` | `pnpm lint` |
+| Package manager | pnpm 12 / `pnpm-lock.yaml` (lockfile v9) | `pnpm-workspace.yaml` มี `allowBuilds.esbuild: true`, `minimumReleaseAgeExclude: [lucide-react@1.92.0]` |
+| Node.js | `>=20.19.0` (`engines`) | CI ใช้ Node 20 |
+
+**Scripts (`package.json`):** `dev` (vite) · `build` (`tsc -b && vite build`) · `lint` (oxlint) · `preview` (vite preview)
+**Vite config:** `base: '/nattakit-resume/'`, `build.chunkSizeWarningLimit: 1200`
+
+### 4.2 โครงสร้างโปรเจกต์ปัจจุบัน (As-Built)
+
+```text
+.
+├── index.html                         # SEO / OG / Twitter / JSON-LD + Google Fonts (Inter, JetBrains Mono)
+├── vite.config.ts                     # base '/nattakit-resume/'
+├── pnpm-lock.yaml / pnpm-workspace.yaml
+├── .github/workflows/deploy.yml       # GitHub Pages deploy (pnpm)
+├── public/
+│   ├── Nattakit_Chotiwilaiwan_Resume.pdf   # ไฟล์ Resume จริง (เจ้าของวางทับแล้ว ~131 KB)
+│   ├── My-Picture.jpg                 # รูปโปรไฟล์ที่เจ้าของเพิ่ม (ยังไม่ถูกนำไปใช้ใน UI)
+│   ├── og-image.png                   # OG image 1200×630 (generate จาก script)
+│   ├── favicon.svg                    # ไอคอนธีม Cyberpunk (terminal prompt)
+│   └── _redirects                     # SPA fallback (สำหรับ Cloudflare Pages ถ้าใช้)
+├── scripts/generate-og-image.mjs      # สคริปต์สร้าง og-image.png (Node ล้วน + custom 5×7 bitmap font)
+├── rust-ddd-demo/                     # ตัวอย่าง Rust DDD repo (gitignore ไว้ ไม่ปนกับ resume repo)
+├── src/
+│   ├── main.tsx                       # ConfigProvider(cyberpunkThemeConfig) + AntD App + AppRouter
+│   ├── index.tsx                      # Router: /, /resume, /portfolio, * → /
+│   ├── data/
+│   │   ├── resumeData.ts              # ⭐ ข้อมูล Resume ทั้งหมด (typed)
+│   │   └── portfolioData.ts           # ⭐ ข้อมูล Portfolio (profile / caseStudies / openSource / navItems)
+│   ├── layout/
+│   │   ├── Header/Header.tsx           # Sticky Header + Scroll Spy + Mobile Drawer + Page Switch
+│   │   └── MainLayout/MainLayout.tsx   # Layout {Header, Content} + Token → CSS Variables + scroll-to-top on route change
+│   ├── styles/
+│   │   ├── theme.ts                   # cyberpunkThemeConfig (AntD tokens ตาม theme_03_antd_token_config_spec.md)
+│   │   ├── styleUtils.ts              # withAlpha() helper (token → rgba)
+│   │   └── global.css                 # Reset / Animations / Hover glow / Page switch / Print CSS (ใช้ CSS vars จาก Token)
+│   └── components/
+│       ├── Resume/
+│       │   ├── Resume.tsx
+│       │   ├── Hero/Hero.tsx
+│       │   ├── Experience/Experience.tsx
+│       │   ├── Projects/Projects.tsx
+│       │   ├── Skills/Skills.tsx
+│       │   ├── Education/Education.tsx
+│       │   ├── Certificates/Certificates.tsx
+│       │   ├── Footer/Footer.tsx
+│       │   └── shared/SectionHeading/ , shared/BrandIcons/
+│       └── Portfolio/
+│           ├── Portfolio.tsx
+│           ├── Hero/Hero.tsx
+│           ├── FeaturedWork/FeaturedWork.tsx
+│           ├── FeaturedWork/ProjectCaseStudy.tsx
+│           └── OpenSource/OpenSource.tsx
+```
+
+### 4.3 Routing (เพิ่มใหม่จากสเปกเดิม)
+
+| Route | Component | คำอธิบาย |
+| :--- | :--- | :--- |
+| `/` | `MainLayout > Resume` | Resume Landing Page (ค่าเริ่มต้น) |
+| `/resume` | `MainLayout > Resume` | alias ของหน้า Resume (ใช้จากปุ่มใน Portfolio) |
+| `/portfolio` | `MainLayout > Portfolio` | Portfolio Page (Case Studies + Open Source + Contact) |
+| `*` | `<Navigate to="/" replace />` | fallback |
+
+- Router ใช้ `createBrowserRouter(..., { basename: import.meta.env.BASE_URL })` รองรับทั้ง root (`/`) และ subpath (`/nattakit-resume/`)
+- เปลี่ยน route แล้ว `MainLayout` `window.scrollTo(0, 0)` และ Header ถูก remount (`key={currentPage}`) เพื่อ reset scroll spy
+- `Portfolio` เปลี่ยน `document.title` เป็น `Portfolio | Nattakit Chotiwilaiwan — Full-Stack Developer` และคืนค่าเดิมเมื่อออก
+
+### 4.4 Design Token — As-Built (`src/styles/theme.ts` → `cyberpunkThemeConfig`)
+
+ค่าทั้งหมดตรงตาม `theme_03_antd_token_config_spec.md` (Exact Values):
+
+- **Global tokens:** `colorPrimary #8b5cf6`, `colorPrimaryHover #a78bfa`, `colorPrimaryActive #7c3aed`, `colorBgLayout #0b0c10`, `colorBgContainer #141622`, `colorBgElevated #1c1f30`, `colorBgSpotlight #1c1f30`, `colorBorder #26293d`, `colorBorderSecondary #1e2130`, `colorText #f3f4f6`, `colorTextSecondary #9ca3af`, `colorTextTertiary #6b7280`, `colorSuccess #10b981`, `colorInfo #38bdf8`, `colorWarning #f59e0b`, `borderRadius 8`, `borderRadiusLG 12`, `fontFamily` Inter, `fontFamilyCode` JetBrains Mono, `fontSize 15`, `wireframe false`, `algorithm: theme.darkAlgorithm`
+- **Component tokens:** `Layout` (headerBg rgba(11,12,16,0.85), headerHeight 64, headerPadding '0 24px'), `Menu` (darkItemBg transparent, darkItemSelectedBg rgba(139,92,246,0.15), darkItemSelectedColor #a78bfa, darkItemHoverColor #c4b5fd), `Card.bodyPadding 24` (ใช้ `colorBgContainer` จาก global token), `Tag` (defaultBg rgba(139,92,246,0.12), defaultColor #c4b5fd), `Button.primaryShadow '0 0 16px rgba(139,92,246,0.4)'`, `Timeline` (tailColor #26293d, dotBg #0b0c10)
+- **CSS Variables:** `MainLayout` inject `--cyber-color-*` ลง `:root` จาก `theme.useToken()` (bg layout/container, border, text, primary/hover/info/warning, primary soft/ambient/border/glow, menu-selected-bg) — `global.css` ใช้ var เหล่านี้ ไม่มี hardcode สีใน component (ยกเว้น `@media print` ที่ตั้งค่าขาว-ดำสำหรับพิมพ์โดยเฉพาะ)
+- **Effects:** Hero ambient glow `radial-gradient(circle at 70% 20%, rgba(139,92,246,0.15) 0%, transparent 60%)`; Card hover border `#8b5cf6` + `0 0 20px rgba(139,92,246,0.18)` transition all 0.3s; Featured card border `rgba(139,92,246,0.5)` + `0 0 24px rgba(139,92,246,0.12)`; `.cyber-card--static` ปิด hover glow; `prefers-reduced-motion` ปิด animation/transition
+
+### 4.5 Header / Navigation / Scroll Behavior — As-Built
+
+**Header sticky (AntD `Layout.Header`):**
+- ซ้าย: โลโก้ `> NATTAKIT.DEV` (mono, primary + neon text-shadow) — คลิกกลับSectionแรกของหน้าปัจจุบัน
+- กลาง (desktop ≥ `lg` = 992px): nav links ของหน้าปัจจุบัน + ปุ่มสลับหน้า **`Resume | Portfolio`** (`.cyber-page-switch`, สูง **30px**, pill, active = primaryHover + menu-selected-bg, มี `aria-current="page"`)
+- จอ < 992px: Hamburger (`Menu` icon) → AntD `Drawer` (ขวา, กว้าง 280) มี nav links และปุ่มสลับ Resume/Portfolio ด้านล่าง
+- กันล้น: Header `boxSizing: border-box`, `maxWidth: 100%`, `overflowX: clip`; logo `flexShrink: 0`; กลุ่มขวา `minWidth: 0 / flexShrink: 1`; page switch `flex-shrink: 0`
+- คลิกโลโก้/เมนูแล้ว `window.history.replaceState(null, '', href)` (ไม่งั้น URL จะมี hash ค้าง)
+
+**Nav items (แก้จากสเปกเดิม):**
+- **Resume:** `About (#about)`, `Experience (#experience)`, `Projects (#projects)`, `Certificates (#education)`
+  - ❌ **ลบ `Skills` ออกจาก Header** (ส่วน Technical Skills ยังแสดงใต้ Projects ในหน้าเว็บ)
+  - 🔁 **`Certificates` ชี้ออกไปที่ `#education`** (หัวข้อ `04 / EDUCATION & CREDENTIALS` ซึ่งรวม Education + Certificates) แทน `#certificates` เดิม
+- **Portfolio:** `Overview (#overview)`, `Case Studies (#work)`, `Open Source (#open-source)`, `Contact (#contact)`
+
+**Scroll Behavior (แก้บั๊กแล้ว):**
+- ลบ `html { scroll-padding-top }` ออก — เดิมซ้อนกับ `.cyber-section { scroll-margin-top }` ทำให้ offset 2 เท่า (176px) และ Scroll ไปไม่ถึง Section
+- ใช้ offset เดียว: `.cyber-section { scroll-margin-top: 84px }` (= Header 64px + ระยะหายใจ 20px)
+- Scroll Spy: tolerance 12px (`Math.ceil(top) <= 84 + 12`), ตรวจ `isAtBottom` → active เมนูสุดท้าย (แก้ปัญหา Section ท้ายเลื่อนไม่ถึง 84px), ล็อก `pendingKeyRef` ระหว่าง smooth scroll, คำนวณซ้ำหลัง settle 900ms, ฟัง `resize`, initial sync ผ่าน `requestAnimationFrame`
+- ปุ่ม `View Portfolio` (Hero Resume) / `View Resume` (Hero Portfolio) ใช้ `useNavigate()` แทนการ nest `<Button>` ใน `<Link>`
+
+### 4.6 Resume Page — สรุปการเปลี่ยนแปลงจากสเปกเดิม
+
+| หัวข้อ | สเปกเดิม | As-Built |
+| :--- | :--- | :--- |
+| ข้อมูลติดต่อ | GitHub/LinkedIn | `githubUrl: https://github.com/Kiw-Nattakit`, **ลบ LinkedIn** (`linkedinUrl?: string` — ถ้าใส่ค่าจะแสดงเองอัตโนมัติ) |
+| PDF | ระบุ path placeholder | ใช้ไฟล์จริง `public/Nattakit_Chotiwilaiwan_Resume.pdf` (เจ้าของวางทับแล้ว) — URL ต่อจาก `import.meta.env.BASE_URL` รองรับ subpath |
+| Hero CTA | `Download Resume (PDF)` | เพิ่มปุ่ม `View Portfolio` (navigate ไป `/portfolio`) |
+| Skills | Frontend, Backend, Databases, DevOps & Tools, Familiarity/Exploring | เพิ่มหมวด `Architecture` (DDD, Clean Architecture, Microservices), `API & Security` (REST API Design, GraphQL, Authentication JWT/OAuth), `Testing` (Unit Testing, Jest/Vitest, Rust cargo test), `Process & Collaboration` (Agile, Git Flow, Code Review, System Analysis, Requirement Gathering); `Databases` เพิ่ม Database Design, Indexing, Query Optimization |
+| Experience | responsibilities เป็น string | `responsibilities: { text: string; tags: string[] }[]` — แสดง AntD Tag ต่อ bullet |
+| Projects | 3 การ์ด + Confidential | เพิ่ม `teamSize` (CRM = `Team of 2`, HiCrew = `Team of 2`, ERP = `Solo Developer`) แสดง Tag คู่กับ Confidential |
+| Certificates | Read-only + Empty State | คงเดิม + แสดง Tag จำนวน Credentials (`0 Credentials`); `certificates: []` (รอเจ้าของเพิ่ม) — Schema เดิม `{ id, title, issuer, issueDate, credentialUrl?, skills? }` |
+| Languages | — | ยังไม่เพิ่ม (รอข้อมูลระดับภาษาอังกฤษจากเจ้าของ) |
+| Highlight Metrics | 3 การ์ด | คงเดิม (`3+ Years Exp`, `Full-Stack & DDD`, `3 Enterprise Systems`) |
+
+**ประเภทข้อมูลใน `src/data/resumeData.ts`:** `PersonalInfo`, `HighlightMetric`, `SkillCategory` (`isExploring?`), `ExperienceResponsibility`, `ExperienceItem`, `ProjectItem` (`teamSize?`), `EducationItem`, `CertificateItem`, `NavItem`, `ResumeData`
+
+### 4.7 Portfolio Page (`/portfolio`) — ฟีเจอร์ใหม่ (นอกสเปกเดิม)
+
+**ไฟล์ข้อมูล `src/data/portfolioData.ts`:**
+- Types: `PortfolioProfile`, `CaseStudyChallenge`, `ArchitectureLayer`, `CaseStudy` (มี `status?: 'completed' | 'in-progress'`, `repoUrl?`, `confidential`, `challenges`, `architecture`, `architectureLayers`, `results`), `OpenSourceProject`, `PortfolioData`, `navItems`
+- `profile`: eyebrow `PORTFOLIO // SELECTED WORK`, headline `I build scalable web systems with clean architecture.`, intro, focusAreas (`Enterprise Systems`, `Rust DDD APIs`, `Full-Stack Delivery`)
+
+**Case Studies (4 รายการ):**
+1. **HiCrew — Satellite Internet Service Platform** (Backend Rust DDD, Team of 2, 2023–Present, Confidential) — Problem / Approach / Challenges & Decisions / Architecture layers (Presentation→Application→Domain→Infrastructure) / Tech Stack / Results
+2. **ERP Central API — Rust DDD Backend** (**In Progress**, Public, Repo: `https://github.com/Kiw-Nattakit/erp-be`, Solo, 2026–Present) — rewrite ERP modules เดิม (PHP CodeIgniter) เป็น Rust workspace 10 domain modules + common crate, Axum, SeaORM, PostgreSQL 30+ migrations, JWT + PBKDF2, OpenAPI, Docker, GitHub Actions CI; ใช้หัวข้อ **Current Progress** แทน Results
+3. **Enterprise ERP System** (PHP CodeIgniter 4 / Node.js, Solo, Confidential — ตามข้อมูล Resume เดิม) — คงไว้แยกจาก `erp-be`
+4. **Enterprise CRM System** (React + TypeScript + System Analysis, Team of 2, Confidential)
+
+**Open Source (`openSource` array):** การ์ด `erp-be — Enterprise ERP Backend` (repo `https://github.com/Kiw-Nattakit/erp-be`) — highlights 6 ข้อ (workspace 10 modules, 4-layer DDD, Axum+SeaORM+PostgreSQL 30+ migrations, JWT/PBKDF2/role-based, OpenAPI+Docker, GitHub Actions CI) + tech stack + ปุ่ม View Repository / More on GitHub
+> เดิมใช้ repo `Kiw-Nattakit/rust-ddd-demo` — ถูกแทนที่ด้วย `erp-be` แล้ว
+
+**Components & UI:**
+- `Hero/Hero.tsx` — Section `01 / OVERVIEW`: eyebrow, headline, intro, focus area tags, ปุ่ม `View Resume` (`/resume`) / `Email Me` / `GitHub`, quick-facts 3 การ์ดจาก `resumeData.metrics` + hero ambient glow
+- `FeaturedWork/FeaturedWork.tsx` — Section `02 / FEATURED CASE STUDIES`: grid `xs=24 md=12` (2×2), การ์ดแสดง Confidential/In Progress/Team badges, subtitle, summary, tech tags, ปุ่ม `Read Case Study` + `View Repository` (ถ้ามี `repoUrl`)
+- `FeaturedWork/ProjectCaseStudy.tsx` — AntD `Drawer` (width `min(720px, 100vw)`): badges, title/subtitle, meta (Role/Team/Period), ปุ่ม repo, sections: Problem / Approach / **Challenges & Decisions** (challenge → solution cards) / Architecture (visual layer diagram + bullet) / Tech Stack / Results หรือ **Current Progress** (ถ้า `status === 'in-progress'`)
+- `OpenSource/OpenSource.tsx` — Section `03 / OPEN SOURCE & LABS`: การ์ด featured 2 คอลัมน์ (description + tech stack + ปุ่ม / highlights box)
+- Contact ใช้ `Resume/Footer/Footer.tsx` ร่วมกัน (`id="contact"`)
+- `Portfolio/Portfolio.tsx` — ประกอบทุก section + จัดการ `document.title`
+
+### 4.8 SEO / Open Graph / JSON-LD / OG Image
+
+- **`index.html`:** title, meta description, author, robots, theme-color `#0b0c10`, canonical `https://kiw-nattakit.github.io/nattakit-resume/`
+- **Open Graph:** `og:type=profile`, `og:site_name=NATTAKIT.DEV`, `og:locale=en_US`, `og:url`, `og:title`, `og:description`, `og:image` (`https://kiw-nattakit.github.io/nattakit-resume/og-image.png`, 1200×630, type/width/height/alt)
+- **Twitter Card:** `summary_large_image` + title/description/image
+- **JSON-LD `Person`:** name, jobTitle, description, url, image, email (`mailto:`), telephone `+66-95-669-5752`, address (Nong Khai / Bangkok, TH), `sameAs` GitHub, `worksFor` INNOSTELLAR COMPANY LIMITED, `alumniOf` Rajabhat University Udon Thani, `knowsAbout` [React, TypeScript, Node.js, Rust, PHP, PostgreSQL, Docker, Domain-Driven Design, REST API Design]
+- **OG Image:** `public/og-image.png` ขนาด 1200×630 สร้างด้วย `node scripts/generate-og-image.mjs` (Node ล้วน ใช้ `zlib` + CRC32 + custom 5×7 bitmap font; palette ตรงกับ AntD token: bg `#0b0c10`, primary `#8b5cf6`/`#a78bfa`, info `#38bdf8`, text `#f3f4f6`) — layout: `> NATTAKIT.DEV`, ชื่อ `NATTAKIT / CHOTIWILAIWAN`, role + tagline, tech chips (REACT, TYPESCRIPT, NODE.JS, RUST, POSTGRESQL, DOCKER), URL `KIW-NATTAKIT.GITHUB.IO/NATTAKIT-RESUME`, มุมกรอบ accent, radial purple glow + cyan glow + subtle grid
+
+### 4.9 Print-ready CV (`@media print` ใน `src/styles/global.css`)
+
+- `@page { size: A4; margin: 14mm; }`
+- บังคับพื้นหลัง/ตัวอักษรขาว-ดำ (`#ffffff` / `#111827`) — เป็นข้อยกเว้นเดียวที่ใช้สีตรงใน CSS (สำหรับงานพิมพ์)
+- ซ่อน `.ant-layout-header`, `.cyber-hero-glow`, `button`, `.ant-btn` (รวม Download/Copy/Back to top)
+- ปิด animation/transform/opacity ของ `.cyber-reveal`; การ์ดพื้นขาว เส้นขอบ `#d1d5db` ไม่มีเงา + `break-inside: avoid`; Tag/Timeline/SVG ปรับเป็นโทนพิมพ์
+- ลด gap ระหว่าง section (`gap: 20px`) และ `scroll-margin-top: 0`
+- ไม่มีปุ่ม Print บนหน้าเว็บ — ใช้ `Ctrl+P` → Save as PDF
+
+### 4.10 Deployment, GitHub Actions & Build
+
+- **ปลายทาง deploy ปัจจุบัน: GitHub Pages** (เปลี่ยนจาก Cloudflare Pages ในสเปกเดิม) — URL: `https://kiw-nattakit.github.io/nattakit-resume/`
+- **`.github/workflows/deploy.yml`:**
+  - Trigger: push `main`, `workflow_dispatch`; permissions: `contents: read`, `pages: write`, `id-token: write`; concurrency group `pages`
+  - Steps: `actions/checkout@v4` → `pnpm/action-setup@v4` (`version: 12`) → `actions/setup-node@v4` (`node-version: 20`, `cache: pnpm`, `cache-dependency-path: pnpm-lock.yaml`) → `pnpm install --frozen-lockfile` → `pnpm build` → `cp dist/index.html dist/404.html` (SPA fallback สำหรับ GitHub Pages) → `actions/configure-pages@v5` → `actions/upload-pages-artifact@v3` (`path: ./dist`) → job deploy: `actions/deploy-pages@v4`
+- **SPA fallback อื่น:** `public/_redirects` (`/* /index.html 200`) เก็บไว้รองรับ Cloudflare Pages ถ้าต้องการย้ายไป
+- **Cloudflare Pages (ถ้าใช้เพิ่ม):** Build command `pnpm build` (หรือ `npm run build`), Output `dist`
+- `dist/` ประกอบด้วย `index.html`, `assets/*`, `Nattakit_Chotiwilaiwan_Resume.pdf`, `og-image.png`, `favicon.svg`, `_redirects`
+
+### 4.11 Companion Projects / External Repos
+
+**`rust-ddd-demo/` (ในเครื่อง, ถูก ignore ใน `.gitignore` ของ resume repo):**
+- ตัวอย่าง Rust REST API 4-layer DDD (Axum 0.8, SeaORM 1, PostgreSQL, migration crate, Docker Compose, GitHub Actions CI, MIT, README)
+- Domain `User/Account`: `Email` value object, `NewUser`, `UserDomainError`, `UserRepository` trait; use cases Create/Get/List/Delete; `PostgresUserRepository`; Axum handlers + `ApiError` → HTTP mapping; in-memory repo unit tests
+- ตรวจแล้ว: `cargo test --all` 11 passed, `cargo clippy --all-targets --all-features -- -D warnings` ผ่าน, `cargo fmt --all -- --check` ผ่าน
+- **สถานะ:** ไม่ได้ใช้ใน Portfolio แล้ว (แทนด้วย `erp-be`) และไม่ต้อง deploy — เก็บเป็น sample/learning project
+
+**`Kiw-Nattakit/erp-be` (public repo, ใช้เป็น Open Source + Case Study):**
+- Rust Cargo workspace 12 members + common; 268 ไฟล์; Axum 0.7, SeaORM 0.12, PostgreSQL 16, tokio, tower-http, JWT (`jsonwebtoken`), PBKDF2-HMAC-SHA256 (`ring`), Dockerfile + docker-compose, `openapi.yaml`, 33 SeaORM migrations, docs ภาษาไทย/อังกฤษ
+- Modules: Inventory, Warehouse, SKU, Supplier, Purchase, Transfer, Service Job, Data Center, HRM, Users (4-layer DDD ต่อ module)
+- ผลตรวจ ณ วันที่ตรวจ:
+  - ✅ ไม่พบ secrets จริงใน repo (`.env.example` เว้น `JWT_SECRET`; docker-compose บังคับ env; demo creds `admin/admin123` เป็นของ demo ตาม README)
+  - ⚠️ GitHub Actions CI fail บน `main`: (1) `clippy` fail จาก `clippy::doc_lazy_continuation` ที่ `migration/src/m20240111_000001_inventory_location_writeoff.rs:6` (Rust 1.92; แก้โดย indent บรรทัด `//!      → ...`) (2) job migrations boot API fail — workflow รัน `./target/debug/central-api` จาก `working-directory: src` แต่ workspace target อยู่ที่ repo root (`../target/debug/central-api`) (3) `.pi-subagents/` (16 ไฟล์ ~2.4 MB, AI transcripts/local paths) ควรลบออกจาก public repo (4) ไม่มี LICENSE/description/topics (5) docs อ้างถึง repo frontend `central-api-frontend` ที่ยังไม่ public
+  - **การตัดสินใจของเจ้าของ:** ยังไม่แก้/ไม่ deploy ตอนนี้ (โปรเจกต์ยังทำไม่เสร็จ) — บันทึกเป็น backlog
+
+### 4.12 Bug Fixes & Troubleshooting Log
+
+1. **`Missing field moduleType` / `vite-react-refresh-wrapper` (Windows: `C:/Programing/Resume`)**
+   - สาเหตุ: รัน Vite global (`AppData/Roaming/npm/node_modules/vite`) ปนกับ `rolldown` ของโปรเจกต์ (Vite 8/plugin-react 6)
+   - แก้: ล็อก Vite `^7.3.8` + `@vitejs/plugin-react ^5.2.0` + TypeScript `~5.9.3` + `@types/node ^22` (เลิกลง Vite 8/TS 7), regenerate `pnpm-lock.yaml`, เพิ่ม `allowBuilds.esbuild: true` ใน `pnpm-workspace.yaml` (แก้ `ERR_PNPM_IGNORED_BUILDS`), แนะนำ `npm uninstall -g vite` และรันด้วย `pnpm dev` เท่านั้น
+2. **Action `actions/setup-node@v4` error `Dependencies lock file is not found`**
+   - สาเหตุ: workflow เดิมใช้ `cache: npm` + `npm ci` แต่ repo มีแค่ `pnpm-lock.yaml`
+   - แก้: เปลี่ยน workflow เป็น `pnpm/action-setup@v4` + `cache: pnpm` + `cache-dependency-path: pnpm-lock.yaml` + `pnpm install --frozen-lockfile` + `pnpm build`; เพิ่ม `cp dist/index.html dist/404.html`; ตั้ง `basename: import.meta.env.BASE_URL` ใน router; ปุ่ม PDF ใช้ base URL
+3. **Theme เฉดสีพื้นหลังไม่ตรง Spec**
+   - สาเหตุ: มี `.cyber-ambient` (multi radial + grid) ครอบทั้งหน้า, การ์ดใช้ background โปร่งแสง (`withAlpha(colorBgContainer, 0.85–0.92)`) และค่า token หลายตัวต่างจาก `theme_03_antd_token_config_spec.md`
+   - แก้: ลบ ambient ทั้งหน้า เหลือเฉพาะ Hero glow ตาม spec; การ์ดใช้พื้น Solid `#141622`; แก้ token ทั้งหมดให้ตรง exact values (primary `#8b5cf6`, info `#38bdf8`, warning `#f59e0b`, success `#10b981`, elevated `#1c1f30`, borderSecondary `#1e2130`, text `#f3f4f6`/`#9ca3af`/`#6b7280`, radius 8/12, fonts exact); Tag ใช้ token defaultBg/defaultColor; hover glow ตาม spec
+4. **Header ไฮไลต์เมนูค้างเป็นหัวข้อก่อนหน้า / Scroll สั้นไปนิด**
+   - สาเหตุ: (a) `scroll-padding-top: 88px` + `scroll-margin-top: 88px` ซ้อนกันเป็น 176px → Scroll ไปไม่ถึง; (b) ต่อมา condition `top <= 84` เป๊ะกับ smooth scroll ที่จบที่ `84.xx` px ทำให้ไม่ผ่าน; (c) Section ท้าย (`Certificates`→`#education`) เลื่อนไม่ถึง 84px
+   - แก้: ใช้ `.cyber-section { scroll-margin-top: 84px }` เดียว (ลบ `scroll-padding-top`); Scroll Spy เพิ่ม tolerance 12px + `isAtBottom` → active เมนูสุดท้าย + pending lock ระหว่าง smooth scroll + recompute หลัง 900ms + `resize` listener + initial sync ผ่าน rAF
+5. **`Certificates` nav ชี้ผิดหัวข้อ / `Skills` ในเมนู**
+   - แก้: `Certificates` href เปลี่ยนเป็น `#education` (หัวข้อ `04 / EDUCATION & CREDENTIALS`); ลบ `Skills` ออกจาก navItems (ส่วน Technical Skills ยังอยู่ในหน้า)
+6. **ปุ่มสลับ Resume/Portfolio ล้น/ทะลุ Header + `Link > Button`**
+   - สาเหตุ: breakpoint `md` (768px) ทำให้ tablet ยังแสดง nav + switch เกินความกว้าง; และ `<Link><Button/></Link>` เป็นการ nest interactive element
+   - แก้: ใช้ breakpoint `lg` (992px) — ต่ำกว่านั้นเป็น Hamburger/Drawer; เพิ่ม `minWidth: 0`, `flexShrink`, `overflowX: clip`, `maxWidth: 100%`; `aria-current="page"`; เปลี่ยนปุ่ม View Resume/Portfolio เป็น `useNavigate()`; ลดความสูง `.cyber-page-switch` เหลือ **30px** (`height: 30px`, padding 2px, links `height: 100%` padding `0 10px` line-height 1) ให้พอดี Header 64px
+7. **Portfolio link/ repo 404 (`erp_be` → `erp-be`)**
+   - แก้: ตรวจพบ repo จริงคือ `Kiw-Nattakit/erp-be` (มีขีด); อัปเดต `portfolioData.ts` Open Source + Case Study link เป็น `https://github.com/Kiw-Nattakit/erp-be` และปรับ openSource จาก `rust-ddd-demo` → `erp-be`
+
+### 4.13 Git History (resume repo)
+
+```text
+2b3d135 resume v1
+89b0769 resume v2          # workflow pnpm, router basename, Hero PDF base, nav items (Certificates→#education, ลบ Skills)
+207ad7b feat: real GitHub link, expanded skills, project team sizes, SEO/OG image and print styles
+6491ecd feat: add portfolio page with case studies and open-source ERP backend, improve header scroll spy
+d31e952 feat(portfolio): add in-progress ERP Central API Rust DDD case study with repo link
+f330b19 resume v3          # header overflow fixes (lg breakpoint, overflow guards) + Hero CTA ใช้ useNavigate
+961b58b resume v3          # page switch height 30px
+```
+
+**ไฟล์ที่ยัง untracked ณ ขณะอัปเดตเอกสาร:** `public/My-Picture.jpg`, `messageImage_1797837636854.jpg`
+
+### 4.14 Known Gaps / Backlog
+
+- [ ] **Certificates:** `resumeData.certificates` ยังว่าง — รอเจ้าของหาใบรับรอง; UI แสดง Empty State + `0 Credentials`
+- [ ] **Languages:** ยังไม่เพิ่ม (Thai = Native; ยังไม่ทราบระดับภาษาอังกฤษ — ต้องขอข้อมูลจากเจ้าของ)
+- [ ] **Portfolio Case Study ตัวเลขผลลัพธ์:** ยังไม่มี metrics จริง (เช่น % เร็วขึ้น, จำนวนผู้ใช้/records) — ต้องขอข้อมูลจริงก่อนเติม
+- [ ] **`public/My-Picture.jpg`:** ยังไม่ถูกนำไปแสดงใน Resume/Portfolio (เจ้าของเพิ่มไฟล์ไว้)
+- [ ] **`erp-be` repo:** CI ยัง fail (clippy indent + CI binary path), `.pi-subagents/` artifacts ยังอยู่ใน public repo, ไม่มี LICENSE/description/topics, docs อ้าง frontend repo ที่ยังไม่ public — เจ้าของยังไม่ต้องการแก้/ไม่ deploy
+- [ ] **`rust-ddd-demo/`:** เก็บ local ไว้ ไม่ได้ใช้ใน Portfolio และไม่ deploy
+- [ ] **OG image / print:** ยังไม่มีปุ่ม Print บนหน้าเว็บ (ใช้ `Ctrl+P`); OG image ต้องรัน `node scripts/generate-og-image.mjs` ใหม่ถ้าแก้ข้อความ/แบรนด์
+- [ ] **Screenshot / architecture images ใน Case Study:** ปัจจุบันใช้ข้อความ + layer diagram จาก CSS ไม่มีรูปภาพ (สามารถเพิ่ม field `image` ใน `CaseStudy` ภายหลังได้)
+
+### 4.15 คำสั่งตรวจสอบ (Verification)
+
+```bash
+pnpm install --frozen-lockfile
+pnpm lint                 # oxlint
+pnpm build                # tsc -b && vite build
+node scripts/generate-og-image.mjs   # สร้าง public/og-image.png ใหม่
+
+# rust-ddd-demo (ถ้าทดสอบ)
+cd rust-ddd-demo
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all
+```

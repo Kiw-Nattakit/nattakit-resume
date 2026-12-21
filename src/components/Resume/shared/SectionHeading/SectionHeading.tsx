@@ -2,12 +2,14 @@ import React from 'react';
 import { theme, Typography } from 'antd';
 
 interface SectionHeadingProps {
-  index: string;
+  /** ไม่บังคับ: ถ้าระบุจะแสดงเป็น `01 / SECTION TITLE` */
+  index?: string;
   title: string;
 }
 
 /**
  * หัวข้อ Section รูปแบบ `01 / SECTION TITLE` (Monospace + Neon Index)
+ * ถ้าไม่ส่ง index จะแสดงเฉพาะชื่อหัวข้อ (ใช้กับ Resume layout ใหม่)
  * สีและระยะห่างทั้งหมดมาจาก AntD Design Token
  */
 export const SectionHeading: React.FC<SectionHeadingProps> = ({ index, title }) => {
@@ -23,17 +25,19 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({ index, title }) 
         flexWrap: 'wrap',
       }}
     >
-      <Typography.Text
-        style={{
-          fontFamily: token.fontFamilyCode,
-          fontSize: token.fontSizeLG,
-          fontWeight: 700,
-          color: token.colorPrimary,
-          letterSpacing: '0.08em',
-        }}
-      >
-        {index} /
-      </Typography.Text>
+      {index && (
+        <Typography.Text
+          style={{
+            fontFamily: token.fontFamilyCode,
+            fontSize: token.fontSizeLG,
+            fontWeight: 700,
+            color: token.colorPrimary,
+            letterSpacing: '0.08em',
+          }}
+        >
+          {index} /
+        </Typography.Text>
+      )}
       <Typography.Title
         level={2}
         style={{

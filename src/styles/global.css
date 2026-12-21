@@ -95,6 +95,17 @@ a {
   box-shadow: 0 0 20px var(--cyber-color-primary-glow) !important;
 }
 
+/* ===== Section visibility fade (IntersectionObserver hook: .cyber-section-fade) ===== */
+.cyber-section-fade {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  will-change: opacity;
+}
+
+.cyber-section-fade.is-visible {
+  opacity: 1;
+}
+
 /* ===== Reveal animation ===== */
 @keyframes cyberFadeUp {
   from {
@@ -264,10 +275,12 @@ a {
     display: none !important;
   }
 
+  .cyber-section-fade,
   .cyber-reveal,
   .cyber-card,
   .cyber-cursor {
     animation: none !important;
+    transition: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
@@ -353,6 +366,11 @@ a {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .cyber-section-fade {
+    opacity: 1;
+    transition: none;
   }
 
   .cyber-reveal,

@@ -1,51 +1,54 @@
-import React, { useCallback, useState } from 'react';
-import { App, Button, Card, Col, Row, Tag, theme, Tooltip, Typography } from 'antd';
+import React, { useCallback, useRef, useState } from 'react';
+import { App, Button, Card, Carousel, Col, Row, theme, Tooltip, Typography } from 'antd';
+import type { CarouselRef } from 'antd/es/carousel';
 import {
-  ArrowUpRight,
-  Briefcase,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Download,
-  Layers,
   Mail,
-  MapPin,
   Phone,
-  Boxes,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import type { HighlightMetric, MetricIconKey, PersonalInfo } from '../../../data/resumeData';
+import type { PersonalInfo, ProjectItem } from '../../../data/resumeData';
+import { useSectionVisibility } from '../../../hooks/useSectionVisibility';
 import { withAlpha } from '../../../styles/styleUtils';
-import { GitHubIcon, LinkedInIcon } from '../shared/BrandIcons/BrandIcons';
-import SectionHeading from '../shared/SectionHeading/SectionHeading';
+import { resolveAssetUrl } from '../../../utils/assetUrl';
+import { GitHubIcon } from '../shared/BrandIcons/BrandIcons';
+import ProjectSlide from './ProjectSlide';
 
 interface HeroProps {
   personal: PersonalInfo;
-  summary: string;
-  coreTechTags: string[];
-  metrics: HighlightMetric[];
+  projects: ProjectItem[];
 }
 
-const metricIcons: Record<MetricIconKey, React.ReactNode> = {
-  experience: <Briefcase size={22} />,
-  stack: <Layers size={22} />,
-  systems: <Boxes size={22} />,
-};
+type CopyKey = 'email' | 'phone';
 
-type CopyKey = 'location' | 'phone' | 'email';
-
-export const Hero: React.FC<HeroProps> = ({ personal, summary, coreTechTags, metrics }) => {
+/**
+ * Section 1 — Hero & Project Carousel
+ * Row 2: ชื่อ + subtitle (ซ้าย) / ปุ่ม Portfolio >>> (ขวา)
+ * Row 3: Social/Contact bar + ปุ่ม Download Resume (PDF)
+ * Row 4: AntD Carousel โปรเจกต์จาก resumeData.projects + ปุ่มเลื่อนซ้าย–ขวา
+ */
+export const Hero: React.FC<HeroProps> = ({ personal, projects }) => {
   const { token } = theme.useToken();
   const { message } = App.useApp();
   const navigate = useNavigate();
+  const carouselRef = useRef<CarouselRef>(null);
+  const sectionRef = useSectionVisibility<HTMLElement>();
   const [copiedKey, setCopiedKey] = useState<CopyKey | null>(null);
 
   const handleCopy = useCallback(
-    async (key: CopyKey, value: string) => {
+    async (key: CopyKey, value: string, label: string) => {
       try {
         await navigator.clipboard.writeText(value);
         setCopiedKey(key);
-        message.success('Copied to clipboard');
-        window.setTimeout(() => setCopiedKey((current) => (current === key ? null : current)), 1600);
+        message.success(`${label} copied to clipboard`);
+        window.setTimeout(
+          () => setCopiedKey((current) => (current === key ? null : current)),
+          1600,
+        );
       } catch {
         message.error('Unable to copy. Please copy manually.');
       }
@@ -53,21 +56,15 @@ export const Hero: React.FC<HeroProps> = ({ personal, summary, coreTechTags, met
     [message],
   );
 
-  const contactItems: Array<{ key: CopyKey; icon: React.ReactNode; label: string; value: string }> = [
-    { key: 'location', icon: <MapPin size={16} />, label: 'Location', value: personal.location },
-    { key: 'phone', icon: <Phone size={16} />, label: 'Phone', value: personal.phone },
-    { key: 'email', icon: <Mail size={16} />, label: 'Email', value: personal.email },
-  ];
+  const resumePdfUrl =
+    resolveAssetUrl(personal.resumePdfPath) ?? `${import.meta.env.BASE_URL}Nattakit_Chotiwilaiwan_Resume.pdf`;
 
-  // รองรับการ deploy ทั้งที่ root (Cloudflare Pages) และ subpath (GitHub Pages)
-  const resumePdfUrl = `${import.meta.env.BASE_URL}${personal.resumePdfPath.replace(/^\//, '')}`;
-
-  const iconButtonStyle: React.CSSProperties = {
+  const copyButtonStyle: React.CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    width: 32,
-    height: 32,
+    width: 28,
+    height: 28,
     borderRadius: token.borderRadius,
     border: `1px solid ${token.colorBorder}`,
     color: token.colorTextSecondary,
@@ -78,62 +75,86 @@ export const Hero: React.FC<HeroProps> = ({ personal, summary, coreTechTags, met
 
   return (
     <section
-      id="about"
-      className="cyber-section cyber-reveal"
+      ref={sectionRef}
+      id="hero"
+      className="cyber-section cyber-section-fade"
       style={{ position: 'relative' }}
     >
-      {/* Hero Background Ambient Glow — radial-gradient(circle at 70% 20%, rgba(139,92,246,0.15), transparent 60%) */}
+      {/* Hero Background Ambient Glow — ตาม Theme 03 */}
       <div className="cyber-hero-glow" aria-hidden="true" />
 
-      <div style={{ position: 'relative', zIndex: 1 }}>
-        <SectionHeading index="01" title="ABOUT ME" />
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: token.marginLG,
+        }}
+      >
+        {/* Row 2: Name + subtitle (left) / Portfolio button (right) */}
+        <Row
+          gutter={[token.marginLG, token.marginMD]}
+          align="middle"
+          justify="space-between"
+        >
+          <Col xs={24} lg={16}>
+            <Typography.Title
+              level={1}
+              style={{
+                margin: 0,
+                fontFamily: token.fontFamily,
+                fontWeight: 800,
+                fontSize: 'clamp(32px, 5.4vw, 58px)',
+                lineHeight: 1.08,
+                letterSpacing: '-0.02em',
+                color: token.colorText,
+              }}
+            >
+              {personal.fullName.toUpperCase()}
+            </Typography.Title>
 
-        {/* Name + Role */}
-        <div style={{ marginBottom: token.marginLG }}>
-          <Typography.Title
-            level={1}
+            <Typography.Text
+              style={{
+                display: 'block',
+                marginTop: token.marginXS,
+                fontFamily: token.fontFamilyCode,
+                fontSize: 'clamp(13px, 1.5vw, 16px)',
+                letterSpacing: '0.08em',
+                color: token.colorPrimary,
+              }}
+            >
+              {personal.role}
+            </Typography.Text>
+          </Col>
+
+          <Col
+            xs={24}
+            lg={8}
             style={{
-              margin: 0,
-              fontFamily: token.fontFamily,
-              fontWeight: 800,
-              fontSize: 'clamp(32px, 6vw, 62px)',
-              lineHeight: 1.08,
-              letterSpacing: '-0.02em',
-              color: token.colorText,
+              display: 'flex',
+              justifyContent: 'flex-end',
             }}
           >
-            {personal.fullName}
-          </Typography.Title>
+            <Button
+              type="primary"
+              size="large"
+              onClick={() => navigate('/portfolio')}
+              style={{
+                fontFamily: token.fontFamilyCode,
+                letterSpacing: '0.04em',
+              }}
+            >
+              Portfolio &gt;&gt;&gt;
+            </Button>
+          </Col>
+        </Row>
 
-          <Typography.Text
-            style={{
-              display: 'block',
-              marginTop: token.marginSM,
-              fontFamily: token.fontFamilyCode,
-              fontSize: 'clamp(12px, 1.6vw, 15px)',
-              letterSpacing: '0.08em',
-              color: token.colorPrimary,
-            }}
-          >
-            {personal.role.toUpperCase()}
-            <span style={{ color: token.colorTextTertiary }}> // </span>
-            <span style={{ color: token.colorTextSecondary }}>
-              {personal.tagline.toUpperCase()}
-            </span>
-            <span className="cyber-cursor" style={{ color: token.colorPrimary }}>
-              _
-            </span>
-          </Typography.Text>
-        </div>
-
-        {/* Contact bar */}
+        {/* Row 3: Social / Contact bar + Download Resume */}
         <Card
           size="small"
           className="cyber-card cyber-card--static"
-          style={{
-            marginBottom: token.marginLG,
-            borderColor: token.colorBorder,
-          }}
+          style={{ borderColor: token.colorBorder }}
           styles={{ body: { padding: token.paddingSM } }}
         >
           <div
@@ -141,8 +162,8 @@ export const Hero: React.FC<HeroProps> = ({ personal, summary, coreTechTags, met
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
-              gap: token.marginSM,
               justifyContent: 'space-between',
+              gap: token.marginSM,
             }}
           >
             <div
@@ -151,208 +172,158 @@ export const Hero: React.FC<HeroProps> = ({ personal, summary, coreTechTags, met
                 flexWrap: 'wrap',
                 alignItems: 'center',
                 gap: token.marginSM,
+                fontFamily: token.fontFamilyCode,
+                fontSize: token.fontSizeSM,
+                color: token.colorTextSecondary,
               }}
             >
-              {contactItems.map((item) => (
-                <div
-                  key={item.key}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    fontFamily: token.fontFamilyCode,
-                    fontSize: token.fontSizeSM,
-                    color: token.colorTextSecondary,
-                  }}
+              <a
+                href={personal.githubUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label="GitHub Profile"
+                className="cyber-tag"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '6px 10px',
+                  borderRadius: token.borderRadius,
+                  border: `1px solid ${token.colorBorder}`,
+                  color: token.colorTextSecondary,
+                }}
+              >
+                <GitHubIcon size={15} color={token.colorTextSecondary} />
+                GitHub
+              </a>
+
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <Mail size={15} color={token.colorPrimary} />
+                <span>{personal.email}</span>
+                <Tooltip title={copiedKey === 'email' ? 'Copied!' : 'Copy Email'}>
+                  <button
+                    type="button"
+                    aria-label="Copy email"
+                    onClick={() => void handleCopy('email', personal.email, 'Email')}
+                    style={{
+                      ...copyButtonStyle,
+                      color:
+                        copiedKey === 'email' ? token.colorPrimary : token.colorTextSecondary,
+                    }}
+                  >
+                    {copiedKey === 'email' ? <Check size={14} /> : <Copy size={14} />}
+                  </button>
+                </Tooltip>
+              </span>
+
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <Phone size={15} color={token.colorPrimary} />
+                <a
+                  href={`tel:${personal.phone.replace(/[^+\d]/g, '')}`}
+                  style={{ color: token.colorTextSecondary }}
                 >
-                  <span style={{ color: token.colorPrimary, display: 'inline-flex' }}>
-                    {item.icon}
-                  </span>
-                  <span>{item.value}</span>
-                  <Tooltip title={copiedKey === item.key ? 'Copied!' : `Copy ${item.label}`}>
-                    <button
-                      type="button"
-                      aria-label={`Copy ${item.label}`}
-                      onClick={() => void handleCopy(item.key, item.value)}
-                      style={{
-                        ...iconButtonStyle,
-                        width: 28,
-                        height: 28,
-                        color:
-                          copiedKey === item.key ? token.colorPrimary : token.colorTextSecondary,
-                      }}
-                    >
-                      {copiedKey === item.key ? <Check size={14} /> : <Copy size={14} />}
-                    </button>
-                  </Tooltip>
-                </div>
-              ))}
+                  {personal.phone}
+                </a>
+                <Tooltip title={copiedKey === 'phone' ? 'Copied!' : 'Copy Phone'}>
+                  <button
+                    type="button"
+                    aria-label="Copy phone number"
+                    onClick={() => void handleCopy('phone', personal.phone, 'Phone')}
+                    style={{
+                      ...copyButtonStyle,
+                      color:
+                        copiedKey === 'phone' ? token.colorPrimary : token.colorTextSecondary,
+                    }}
+                  >
+                    {copiedKey === 'phone' ? <Check size={14} /> : <Copy size={14} />}
+                  </button>
+                </Tooltip>
+              </span>
             </div>
 
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: token.marginXS }}>
-              <Tooltip title="GitHub">
-                <a
-                  href={personal.githubUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  aria-label="GitHub Profile"
-                  style={iconButtonStyle}
-                >
-                  <GitHubIcon size={16} color={token.colorTextSecondary} />
-                </a>
-              </Tooltip>
-              {personal.linkedinUrl && (
-                <Tooltip title="LinkedIn">
-                  <a
-                    href={personal.linkedinUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    aria-label="LinkedIn Profile"
-                    style={iconButtonStyle}
-                  >
-                    <LinkedInIcon size={16} color={token.colorTextSecondary} />
-                  </a>
-                </Tooltip>
-              )}
-            </div>
+            <Button
+              type="primary"
+              size="large"
+              href={resumePdfUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              icon={<Download size={18} />}
+              style={{
+                boxShadow: `0 0 16px ${withAlpha(token.colorPrimary, 0.35)}`,
+              }}
+            >
+              Download Resume (PDF)
+            </Button>
           </div>
         </Card>
 
-        {/* Summary + Highlights */}
-        <Row gutter={[token.marginLG, token.marginLG]} align="stretch">
-          <Col xs={24} lg={14}>
-            <Card
-              className="cyber-card cyber-card--featured"
-              style={{ height: '100%' }}
+        {/* Row 4: Project Carousel */}
+        <div>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: token.marginSM,
+              marginBottom: token.marginSM,
+            }}
+          >
+            <Typography.Text
+              style={{
+                fontFamily: token.fontFamilyCode,
+                fontSize: token.fontSizeSM,
+                letterSpacing: '0.1em',
+                color: token.colorPrimary,
+              }}
             >
-              <Typography.Text
-                style={{
-                  display: 'block',
-                  fontFamily: token.fontFamilyCode,
-                  fontSize: token.fontSizeSM,
-                  letterSpacing: '0.08em',
-                  color: token.colorPrimary,
-                  marginBottom: token.marginSM,
-                }}
-              >
-                &gt; PROFESSIONAL SUMMARY
-              </Typography.Text>
+              &gt; KEY PROJECTS
+            </Typography.Text>
 
-              <Typography.Paragraph
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: token.marginXS }}>
+              <Button
+                aria-label="Previous project"
+                onClick={() => carouselRef.current?.prev()}
+                icon={<ChevronLeft size={18} />}
                 style={{
-                  marginBottom: token.marginMD,
+                  borderColor: token.colorBorder,
                   color: token.colorTextSecondary,
-                  fontSize: token.fontSize,
                 }}
-              >
-                {summary}
-              </Typography.Paragraph>
-
-              <div
+              />
+              <Button
+                aria-label="Next project"
+                onClick={() => carouselRef.current?.next()}
+                icon={<ChevronRight size={18} />}
                 style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: token.marginXS,
-                  marginBottom: token.marginLG,
+                  borderColor: token.colorBorder,
+                  color: token.colorTextSecondary,
                 }}
-              >
-                {coreTechTags.map((tech) => (
-                  <Tag
-                    key={tech}
-                    className="cyber-tag"
-                    style={{
-                      fontFamily: token.fontFamilyCode,
-                      fontSize: token.fontSizeSM,
-                      padding: '2px 10px',
-                      borderRadius: token.borderRadius,
-                      marginInlineEnd: 0,
-                    }}
-                  >
-                    {tech}
-                  </Tag>
-                ))}
-              </div>
+              />
+            </div>
+          </div>
 
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: token.marginSM,
-                }}
-              >
-                <Button
-                  type="primary"
-                  size="large"
-                  href={resumePdfUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  icon={<Download size={18} />}
-                >
-                  Download Resume (PDF)
-                </Button>
-
-                <Button
-                  size="large"
-                  icon={<ArrowUpRight size={18} />}
-                  onClick={() => navigate('/portfolio')}
-                >
-                  View Portfolio
-                </Button>
-              </div>
-            </Card>
-          </Col>
-
-          <Col xs={24} lg={10}>
-            <Row gutter={[token.marginMD, token.marginMD]}>
-              {metrics.map((metric) => (
-                <Col xs={24} key={metric.label}>
-                  <Card className="cyber-card" styles={{ body: { padding: token.paddingMD } }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: token.marginMD }}>
-                      <div
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          width: 48,
-                          height: 48,
-                          flexShrink: 0,
-                          borderRadius: token.borderRadiusLG,
-                          color: token.colorPrimary,
-                          background: withAlpha(token.colorPrimary, 0.12),
-                          border: `1px solid ${withAlpha(token.colorPrimary, 0.35)}`,
-                        }}
-                      >
-                        {metricIcons[metric.icon]}
-                      </div>
-                      <div>
-                        <Typography.Text
-                          strong
-                          style={{
-                            display: 'block',
-                            fontFamily: token.fontFamilyCode,
-                            fontSize: token.fontSizeLG,
-                            color: token.colorTextHeading,
-                          }}
-                        >
-                          {metric.label}
-                        </Typography.Text>
-                        <Typography.Text
-                          style={{
-                            display: 'block',
-                            fontSize: token.fontSizeSM,
-                            color: token.colorTextSecondary,
-                          }}
-                        >
-                          {metric.description}
-                        </Typography.Text>
-                      </div>
-                    </div>
-                  </Card>
-                </Col>
+          {projects.length > 0 && (
+            <Carousel ref={carouselRef} dots draggable>
+              {projects.map((project) => (
+                <div key={project.id}>
+                  <ProjectSlide project={project} />
+                </div>
               ))}
-            </Row>
-          </Col>
-        </Row>
+            </Carousel>
+          )}
+        </div>
       </div>
     </section>
   );

@@ -1,63 +1,34 @@
 import React from 'react';
 import { Button, Card, Col, Row, Tag, theme, Typography } from 'antd';
-import { Award, ExternalLink, ShieldCheck } from 'lucide-react';
+import { ExternalLink, ShieldCheck } from 'lucide-react';
 import type { CertificateItem } from '../../../data/resumeData';
+import { useSectionVisibility } from '../../../hooks/useSectionVisibility';
 import { withAlpha } from '../../../styles/styleUtils';
+import SectionHeading from '../shared/SectionHeading/SectionHeading';
 
 interface CertificatesProps {
   certificates: CertificateItem[];
 }
 
 /**
- * Read-only Certificates Section
+ * Section 4 — CERTIFICATE & CREDENTIALS
+ * Read-only เสมอ:
  * - ห้ามมีปุ่ม "+ Add Certificate"
  * - certificates ว่าง → แสดง Empty State Card แบบเรียบหรู
  * - มีข้อมูล → Render เป็น Grid ของ Certificate Cards อัตโนมัติ
  */
 export const Certificates: React.FC<CertificatesProps> = ({ certificates }) => {
   const { token } = theme.useToken();
+  const sectionRef = useSectionVisibility<HTMLElement>();
   const isEmpty = certificates.length === 0;
 
   return (
-    <div id="certificates" className="cyber-section" style={{ marginTop: token.marginXL }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: token.marginSM,
-          marginBottom: token.marginMD,
-        }}
-      >
-        <Award size={18} color={token.colorPrimary} />
-        <Typography.Text
-          style={{
-            fontFamily: token.fontFamilyCode,
-            fontSize: token.fontSize,
-            letterSpacing: '0.1em',
-            color: token.colorTextHeading,
-          }}
-        >
-          CERTIFICATES &amp; CREDENTIALS
-        </Typography.Text>
-        <span
-          aria-hidden
-          style={{
-            flex: 1,
-            height: 1,
-            background: `linear-gradient(90deg, ${withAlpha(token.colorPrimary, 0.6)}, transparent)`,
-          }}
-        />
-        <Tag
-          style={{
-            fontFamily: token.fontFamilyCode,
-            fontSize: token.fontSizeSM,
-            borderRadius: token.borderRadius,
-            marginInlineEnd: 0,
-          }}
-        >
-          {certificates.length} {certificates.length === 1 ? 'Credential' : 'Credentials'}
-        </Tag>
-      </div>
+    <section
+      ref={sectionRef}
+      id="certificates"
+      className="cyber-section cyber-section-fade"
+    >
+      <SectionHeading title="CERTIFICATE & CREDENTIALS" />
 
       {isEmpty ? (
         <Card
@@ -121,10 +92,7 @@ export const Certificates: React.FC<CertificatesProps> = ({ certificates }) => {
         <Row gutter={[token.marginMD, token.marginMD]} align="stretch">
           {certificates.map((certificate) => (
             <Col xs={24} md={12} xl={8} key={certificate.id}>
-              <Card
-                className="cyber-card"
-                style={{ height: '100%' }}
-              >
+              <Card className="cyber-card" style={{ height: '100%' }}>
                 <Typography.Title
                   level={4}
                   style={{
@@ -203,7 +171,7 @@ export const Certificates: React.FC<CertificatesProps> = ({ certificates }) => {
           ))}
         </Row>
       )}
-    </div>
+    </section>
   );
 };
 

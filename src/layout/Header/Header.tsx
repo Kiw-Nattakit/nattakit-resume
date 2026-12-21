@@ -140,7 +140,30 @@ export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems, current
     [handleNavigate],
   );
 
-  const homeHref = navItems[0]?.href ?? '#about';
+  // โลโก้ = กลับขึ้นด้านบนสุดของหน้า (Section 1 Hero อยู่เหนือ nav items)
+  const handleLogoClick = useCallback(
+    (event: React.MouseEvent<HTMLAnchorElement>) => {
+      event.preventDefault();
+      const firstKey = navItems[0]?.key ?? 'about';
+
+      pendingKeyRef.current = firstKey;
+      setActiveKey(firstKey);
+
+      if (settleTimerRef.current !== null) {
+        window.clearTimeout(settleTimerRef.current);
+      }
+
+      settleTimerRef.current = window.setTimeout(() => {
+        pendingKeyRef.current = null;
+        setActiveKey(resolveActiveKey());
+      }, SCROLL_SETTLE_MS);
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.history.replaceState(null, '', window.location.pathname);
+      setDrawerOpen(false);
+    },
+    [navItems, resolveActiveKey],
+  );
 
   const renderPageSwitch = (): React.ReactNode => (
     <div className="cyber-page-switch" role="navigation" aria-label="Switch page">
@@ -193,8 +216,8 @@ export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems, current
       }}
     >
       <a
-        href={homeHref}
-        onClick={(event) => handleNavClick(event, homeHref, navItems[0]?.key)}
+        href="#top"
+        onClick={handleLogoClick}
         aria-label="Back to top"
         style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}
       >
