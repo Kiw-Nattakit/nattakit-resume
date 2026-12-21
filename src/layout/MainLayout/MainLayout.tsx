@@ -1,9 +1,6 @@
 import React, { useEffect } from 'react';
 import { Layout, theme } from 'antd';
 import { useLocation } from 'react-router-dom';
-import Header from '../Header/Header';
-import resumeData from '../../data/resumeData';
-import portfolioData from '../../data/portfolioData';
 import { withAlpha } from '../../styles/styleUtils';
 
 const { Content } = Layout;
@@ -13,18 +10,13 @@ interface MainLayoutProps {
 }
 
 /**
- * Layout หลักของแอป — ใช้ AntD Layout เฉพาะ { Header, Content }
+ * Layout หลักของแอป — ใช้ AntD Layout เฉพาะ { Content } เท่านั้น (ไม่มี Header)
  * inject สีทั้งหมดจาก AntD Design Token เป็น CSS Variables ที่ :root
  * เพื่อให้ CSS (hover glow / scrollbar / hero ambient) ใช้ค่า Token ได้โดยไม่ Hardcode สี
  */
 export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const { token } = theme.useToken();
   const { pathname } = useLocation();
-  const { personal } = resumeData;
-
-  const isPortfolio = pathname.startsWith('/portfolio');
-  const currentPage: 'resume' | 'portfolio' = isPortfolio ? 'portfolio' : 'resume';
-  const navItems = isPortfolio ? portfolioData.navItems : resumeData.navItems;
 
   // เปลี่ยนหน้า (Resume <-> Portfolio) ให้เลื่อนขึ้นด้านบนสุดเสมอ
   useEffect(() => {
@@ -65,12 +57,6 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
         background: token.colorBgLayout,
       }}
     >
-      <Header
-        key={currentPage}
-        brandLogoText={personal.brandLogoText}
-        navItems={navItems}
-        currentPage={currentPage}
-      />
       <Content
         style={{
           width: '100%',

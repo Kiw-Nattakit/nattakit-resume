@@ -92,20 +92,36 @@ export const Hero: React.FC<HeroProps> = ({ personal, projects }) => {
           gap: token.marginLG,
         }}
       >
-        {/* Row 2: Name + subtitle (left) / Portfolio button (right) */}
+        {/* Row 2: Brand + Name + subtitle (left) / Portfolio button (right, same row) */}
         <Row
           gutter={[token.marginLG, token.marginMD]}
           align="middle"
           justify="space-between"
         >
-          <Col xs={24} lg={16}>
+          <Col xs={24} md={16}>
+            <Typography.Text
+              style={{
+                display: 'inline-block',
+                marginBottom: token.marginXS,
+                fontFamily: token.fontFamilyCode,
+                fontSize: token.fontSize,
+                fontWeight: 600,
+                letterSpacing: '0.04em',
+                color: token.colorPrimary,
+                textShadow: `0 0 18px ${withAlpha(token.colorPrimary, 0.55)}`,
+              }}
+            >
+              {personal.brandLogoText}
+            </Typography.Text>
+
             <Typography.Title
               level={1}
+              className="cyber-hero-name"
               style={{
                 margin: 0,
                 fontFamily: token.fontFamily,
                 fontWeight: 800,
-                fontSize: 'clamp(32px, 5.4vw, 58px)',
+                fontSize: 'clamp(22px, 3.9vw, 46px)',
                 lineHeight: 1.08,
                 letterSpacing: '-0.02em',
                 color: token.colorText,
@@ -130,7 +146,7 @@ export const Hero: React.FC<HeroProps> = ({ personal, projects }) => {
 
           <Col
             xs={24}
-            lg={8}
+            md={8}
             style={{
               display: 'flex',
               justifyContent: 'flex-end',

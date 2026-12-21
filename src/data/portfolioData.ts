@@ -69,7 +69,7 @@ export const portfolioData: PortfolioData = {
     eyebrow: 'PORTFOLIO // SELECTED WORK',
     headline: 'I build scalable web systems with clean architecture.',
     intro:
-      'Full-Stack Developer with 3+ years of experience delivering enterprise systems — from React + TypeScript frontends to Rust REST APIs designed with Domain-Driven Design. Below are the projects I have worked on, written up as case studies.',
+      'Full-Stack Developer with 3+ years of experience delivering enterprise systems — from React + Vite (TypeScript) frontends to Rust DDD APIs (REST & GraphQL) backed by PostgreSQL. Below are the projects I have worked on, written up as case studies.',
     focusAreas: ['Enterprise Systems', 'Rust DDD APIs', 'Full-Stack Delivery'],
   },
 
@@ -77,19 +77,19 @@ export const portfolioData: PortfolioData = {
     {
       id: 'cs-hicrew',
       title: 'HiCrew — Satellite Internet Service Platform',
-      subtitle: 'Backend REST APIs for maritime connectivity',
-      role: 'Backend Developer (Rust · DDD)',
+      subtitle: 'Satellite internet platform — React + Vite frontend and Rust DDD REST API',
+      role: 'Full-Stack Developer (React · Rust DDD)',
       teamSize: 'Team of 2',
       period: '2023 — Present',
       confidential: true,
       summary:
-        'Contributed to a specialized platform delivering satellite internet connectivity to corporate clients and mass-market users at sea, implementing backend RESTful APIs with Domain-Driven Design (DDD).',
+        'Contributed to a specialized platform delivering satellite internet connectivity to corporate clients and mass-market users at sea, building the React + Vite (TypeScript) frontend and Rust RESTful APIs with Domain-Driven Design (DDD).',
       problem:
-        'Deliver connectivity services to corporate clients and mass-market users at sea through a platform whose backend must stay modular and maintainable as business rules grow.',
+        'Deliver connectivity services to corporate clients and mass-market users at sea through a platform whose frontend and backend must stay modular and maintainable as business rules grow.',
       approach: [
+        'Built frontend features with React + Vite (TypeScript) for corporate and mass-market user flows.',
         'Implemented backend RESTful APIs in Rust following Domain-Driven Design (DDD) principles.',
-        'Separated core business rules from frameworks and infrastructure so logic stays modular and testable.',
-        'Modeled domain entities and value objects, defined repository contracts, and exposed use cases through HTTP handlers.',
+        'Separated core business rules from frameworks and infrastructure, and modeled domain entities, value objects and repository contracts.',
       ],
       challenges: [
         {
@@ -112,40 +112,42 @@ export const portfolioData: PortfolioData = {
         },
       ],
       architecture: [
+        'React + Vite (TypeScript) frontend consuming the Rust REST API.',
         'Domain layer — entities, value objects, domain errors, and repository traits (pure Rust).',
         'Application layer — use cases orchestrating workflows with input/output DTOs.',
         'Infrastructure layer — PostgreSQL persistence behind repository trait implementations and schema migrations.',
-        'Presentation layer — REST handlers with consistent domain-error to HTTP status mapping.',
+        'Presentation layer — Rust REST handlers with consistent domain-error to HTTP status mapping.',
       ],
       architectureLayers: [
-        { name: 'Presentation', detail: 'REST handlers, routing, HTTP error mapping' },
+        { name: 'Presentation', detail: 'React + Vite (TypeScript) frontend + Rust REST handlers' },
         { name: 'Application', detail: 'Use cases and input/output DTOs' },
         { name: 'Domain', detail: 'Entities, value objects, domain errors, repository traits (pure Rust)' },
         { name: 'Infrastructure', detail: 'PostgreSQL persistence, repository impls, migrations' },
       ],
-      techStack: ['Rust', 'RESTful API', 'Domain-Driven Design', 'PostgreSQL', 'Docker', 'Git'],
+      techStack: ['React + Vite (TypeScript)', 'Rust (DDD, RESTful API)', 'PostgreSQL'],
       results: [
-        'Modular and maintainable enterprise backend logic built for evolving requirements.',
+        'Modular and maintainable full-stack platform — React + Vite (TypeScript) frontend, Rust DDD REST API and PostgreSQL.',
         'Clear separation of concerns between domain rules, use cases, and infrastructure.',
-        'Backend services supporting both corporate and mass-market user flows.',
+        'Services supporting both corporate and mass-market user flows.',
       ],
     },
     {
       id: 'cs-erp-be',
-      title: 'ERP Central API — Rust DDD Backend',
-      subtitle: 'Modular Domain-Driven Design rewrite of an enterprise ERP backend',
-      role: 'Solo Backend Developer',
+      title: 'ERP Central — Enterprise ERP System',
+      subtitle: 'React + Vite frontend and Rust DDD REST API for enterprise ERP modules',
+      role: 'Solo Full-Stack Developer',
       teamSize: 'Solo Developer',
       period: '2026 — Present',
       confidential: false,
       status: 'in-progress',
       repoUrl: 'https://github.com/Kiw-Nattakit/erp-be',
       summary:
-        'Public Rust backend for an enterprise ERP system, currently in active development. Rebuilds ERP modules — originally implemented with PHP (CodeIgniter) — as a modular Rust workspace applying Domain-Driven Design, Axum, SeaORM and PostgreSQL.',
+        'Full-stack ERP platform currently in active development — React + Vite (TypeScript) frontend with a modular Rust REST backend applying Domain-Driven Design on PostgreSQL. Rebuilds ERP modules originally implemented with PHP (CodeIgniter 4).',
       problem:
-        'ERP modules originally built with PHP (CodeIgniter) needed a modern, maintainable backend foundation where business rules stay independent of frameworks, HTTP handlers and database details as the system grows.',
+        'ERP modules originally built with PHP (CodeIgniter 4) needed a modern, maintainable foundation where frontend and backend business rules stay independent of frameworks, HTTP handlers and database details as the system grows.',
       approach: [
-        'Structured the backend as a Rust Cargo workspace with one crate per ERP module (Inventory, Warehouse, SKU, Supplier, Purchase, Transfer, Service Job, Data Center, HRM, Users) plus a shared common crate.',
+        'Built the React + Vite (TypeScript) frontend for the ERP modules (Inventory, Warehouse, SKU, Supplier, Purchase, Transfer, Service Job, Data Center, HRM, Users).',
+        'Structured the backend as a Rust Cargo workspace with one crate per ERP module plus a shared common crate.',
         'Applied 4-layer DDD inside each module: domain, application, infrastructure and presentation.',
         'Exposed the modules through a single Axum REST API with an OpenAPI contract (openapi.yaml) and consistent error handling.',
         'Persisted data with SeaORM on PostgreSQL and versioned schema changes with 30+ migrations applied automatically on startup.',
@@ -204,20 +206,20 @@ export const portfolioData: PortfolioData = {
     },
     {
       id: 'cs-erp',
-      title: 'Enterprise ERP System',
-      subtitle: 'Inventory, Job Order & HRM modules delivered end-to-end',
+      title: 'ERP Old — Enterprise ERP System',
+      subtitle: 'Inventory, Job Order & HRM modules built with PHP (CodeIgniter 4) and MySQL (MariaDB)',
       role: 'Solo Full-Stack Developer',
       teamSize: 'Solo Developer',
       period: '2023 — Present',
       confidential: true,
       summary:
-        'Delivered full-stack features across core modules: Inventory Tracking, Job Order management, and Human Resource Management (HRM).',
+        'Delivered full-stack features across core modules — Inventory Tracking, Job Order management, and Human Resource Management (HRM) — using PHP (CodeIgniter 4) and MySQL (MariaDB).',
       problem:
         'Core business operations — inventory tracking, job orders, and human resources — needed to live in one coherent system with reliable data flows.',
       approach: [
         'Delivered full-stack features across three core modules: Inventory Tracking, Job Order management, and Human Resource Management (HRM).',
-        'Designed the PostgreSQL data model and APIs supporting inventory, job order, and HR workflows.',
-        'Built backend administration panels and APIs using PHP (CodeIgniter 4) and Node.js.',
+        'Designed the MySQL (MariaDB) data model and APIs supporting inventory, job order, and HR workflows.',
+        'Built backend administration panels and APIs using PHP (CodeIgniter 4).',
         'Standardized local development and production with Docker and Git.',
       ],
       challenges: [
@@ -225,13 +227,13 @@ export const portfolioData: PortfolioData = {
           challenge:
             'Three distinct business domains (Inventory, Job Orders, HR) had to live in one coherent system.',
           solution:
-            'Modeled a shared relational PostgreSQL schema and delivered full-stack features module by module.',
+            'Modeled a shared relational MySQL (MariaDB) schema and delivered full-stack features module by module.',
         },
         {
           challenge:
-            'Solo end-to-end ownership across frontend, APIs, database, and deployment.',
+            'Solo end-to-end ownership across backend, APIs, database, and deployment.',
           solution:
-            'Reused business components in React + TypeScript and kept API layers consistent across Node.js and PHP (CodeIgniter 4).',
+            'Built consistent application features in PHP (CodeIgniter 4) backed by a shared MySQL (MariaDB) schema.',
         },
         {
           challenge:
@@ -241,26 +243,17 @@ export const portfolioData: PortfolioData = {
         },
       ],
       architecture: [
-        'React + TypeScript frontend organized into reusable business features.',
-        'Node.js and PHP (CodeIgniter 4) services exposing REST endpoints.',
-        'PostgreSQL relational schema modeled around inventory, job order, and HR entities.',
+        'PHP (CodeIgniter 4) application, admin panels and APIs.',
+        'MySQL (MariaDB) relational schema modeled around inventory, job order, and HR entities.',
         'Dockerized environments for consistent development and deployment.',
       ],
       architectureLayers: [
-        { name: 'Presentation', detail: 'React + TypeScript admin interface' },
-        { name: 'Backend', detail: 'Node.js & PHP (CodeIgniter 4) REST APIs and admin panels' },
-        { name: 'Data', detail: 'PostgreSQL schema for inventory, job orders and HR' },
+        { name: 'Presentation', detail: 'PHP (CodeIgniter 4) pages, admin panels and controllers' },
+        { name: 'Application', detail: 'Inventory, Job Order and HRM business workflows' },
+        { name: 'Data', detail: 'MySQL (MariaDB) relational schema' },
         { name: 'Platform', detail: 'Dockerized environments + Git version control' },
       ],
-      techStack: [
-        'React',
-        'TypeScript',
-        'Node.js',
-        'PHP (CodeIgniter 4)',
-        'PostgreSQL',
-        'Docker',
-        'Git',
-      ],
+      techStack: ['PHP (CodeIgniter 4)', 'MySQL (MariaDB)'],
       results: [
         'Three core ERP modules delivered end-to-end as a solo developer.',
         'Unified workflows for inventory, job orders, and human resources in one system.',
@@ -270,19 +263,19 @@ export const portfolioData: PortfolioData = {
     {
       id: 'cs-crm',
       title: 'Enterprise CRM System',
-      subtitle: 'From stakeholder requirements to streamlined workflows',
-      role: 'Frontend Developer & Business Analyst',
+      subtitle: 'React + Vite frontend with a Rust DDD GraphQL backend',
+      role: 'Full-Stack Developer & Business Analyst',
       teamSize: 'Team of 2',
       period: '2023 — Present',
       confidential: true,
       summary:
-        'Spearheaded business requirements analysis and frontend implementation while collaborating on backend service integration.',
+        'Spearheaded business requirements analysis and frontend implementation on React + Vite (TypeScript), collaborating on a Rust GraphQL backend built with Domain-Driven Design (DDD).',
       problem:
         'Business requirements from stakeholders had to be translated into clear CRM workflows and delivered as a usable enterprise frontend.',
       approach: [
         'Spearheaded business requirements analysis and translated stakeholder needs into application workflows.',
-        'Implemented frontend features using React and TypeScript.',
-        'Collaborated with the team on backend service integration for end-to-end delivery.',
+        'Built frontend features using React + Vite with TypeScript.',
+        'Collaborated with the team on a Rust GraphQL API following Domain-Driven Design (DDD) and backed by PostgreSQL.',
       ],
       challenges: [
         {
@@ -295,27 +288,27 @@ export const portfolioData: PortfolioData = {
           challenge:
             'Delivering an enterprise-grade frontend within a 2-person team.',
           solution:
-            'Built reusable React + TypeScript components and collaborated closely on backend API integration.',
+            'Built reusable React + Vite (TypeScript) components and collaborated closely on the Rust GraphQL API integration.',
         },
         {
           challenge:
             'Keeping UI behavior aligned with backend data flows.',
           solution:
-            'Coordinated frontend data requirements with REST services and PostgreSQL-backed APIs.',
+            'Coordinated frontend data requirements with GraphQL queries and a PostgreSQL-backed data model.',
         },
       ],
       architecture: [
-        'React + TypeScript single-page application with reusable business components.',
-        'REST integration between the frontend and backend services.',
+        'React + Vite (TypeScript) single-page application with reusable business components.',
+        'Rust GraphQL API following Domain-Driven Design (DDD) principles.',
         'PostgreSQL-backed data flows supporting CRM entities.',
       ],
       architectureLayers: [
-        { name: 'Presentation', detail: 'React + TypeScript SPA with reusable business components' },
-        { name: 'Integration', detail: 'REST API calls to backend services' },
-        { name: 'Backend', detail: 'Business logic for CRM workflows' },
-        { name: 'Data', detail: 'PostgreSQL-backed CRM data' },
+        { name: 'Presentation', detail: 'React + Vite (TypeScript) SPA with reusable business components' },
+        { name: 'API', detail: 'Rust GraphQL API (Domain-Driven Design)' },
+        { name: 'Domain', detail: 'CRM entities, value objects, repository traits' },
+        { name: 'Infrastructure', detail: 'PostgreSQL persistence and repositories' },
       ],
-      techStack: ['React', 'TypeScript', 'System Analysis', 'REST API', 'PostgreSQL'],
+      techStack: ['React + Vite (TypeScript)', 'Rust (DDD, GraphQL)', 'PostgreSQL'],
       results: [
         'Stakeholder requirements translated into streamlined end-to-end application workflows.',
         'Enterprise-grade frontend delivered within a 2-person team.',

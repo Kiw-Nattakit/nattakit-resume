@@ -221,8 +221,8 @@ export const resumeData: ResumeData = {
       id: 'proj-crm',
       name: 'Enterprise CRM System',
       description:
-        'Spearheaded business requirements analysis and frontend implementation while collaborating on backend service integration.',
-      tags: ['React', 'TypeScript', 'System Analysis', 'Enterprise'],
+        'Spearheaded business requirements analysis and frontend implementation while collaborating on a Rust GraphQL backend service.',
+      tags: ['React + Vite (TypeScript)', 'Rust (DDD, GraphQL)', 'PostgreSQL'],
       isConfidential: true,
       teamSize: 'Team of 2',
     },
@@ -230,8 +230,8 @@ export const resumeData: ResumeData = {
       id: 'proj-hicrew',
       name: 'HiCrew - Satellite Internet Service Platform',
       description:
-        'Contributed to a specialized platform delivering satellite internet connectivity to corporate clients and mass-market users at sea, implementing backend RESTful APIs with Domain-Driven Design (DDD).',
-      tags: ['Rust', 'DDD', 'RESTful API', 'Maritime Tech'],
+        'Contributed to a specialized platform delivering satellite internet connectivity to corporate clients and mass-market users at sea, building the React + Vite (TypeScript) frontend and Rust RESTful APIs with Domain-Driven Design (DDD).',
+      tags: ['React + Vite (TypeScript)', 'Rust (DDD, RESTful API)', 'PostgreSQL'],
       isConfidential: true,
       teamSize: 'Team of 2',
     },
@@ -239,8 +239,8 @@ export const resumeData: ResumeData = {
       id: 'proj-erp',
       name: 'Enterprise ERP System (Inventory, Job Order & HRM Modules)',
       description:
-        'Delivered full-stack features across core modules: Inventory Tracking, Job Order management, and Human Resource Management (HRM).',
-      tags: ['Full-Stack', 'ERP', 'PostgreSQL', 'PHP / Node.js'],
+        'Delivered full-stack features across core modules using PHP (CodeIgniter 4) and MySQL (MariaDB): Inventory Tracking, Job Order management, and Human Resource Management (HRM).',
+      tags: ['PHP (CodeIgniter 4)', 'MySQL (MariaDB)'],
       isConfidential: true,
       teamSize: 'Solo Developer',
     },

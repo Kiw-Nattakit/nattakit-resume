@@ -95,6 +95,17 @@ a {
   box-shadow: 0 0 20px var(--cyber-color-primary-glow) !important;
 }
 
+/* ===== Resume Hero name: ให้ชื่อ + นามสกุลอยู่บรรทัดเดียวกันบนจอปกติ ===== */
+.cyber-hero-name {
+  white-space: nowrap;
+}
+
+@media (max-width: 479px) {
+  .cyber-hero-name {
+    white-space: normal;
+  }
+}
+
 /* ===== Section visibility fade (IntersectionObserver hook: .cyber-section-fade) ===== */
 .cyber-section-fade {
   opacity: 0;
@@ -140,83 +151,10 @@ a {
   animation: cyberBlink 1.1s steps(1, end) infinite;
 }
 
-/* ===== Nav link hover ===== */
-.cyber-nav-link {
-  position: relative;
-  padding: 6px 10px;
-  border-radius: 8px;
-  color: var(--cyber-color-text-secondary);
-  transition: color 0.2s ease, background-color 0.2s ease;
-}
-
-.cyber-nav-link:hover {
-  color: var(--cyber-color-primary-hover);
-  background: var(--cyber-color-menu-selected-bg);
-}
-
-.cyber-nav-link[data-active='true'] {
-  color: var(--cyber-color-primary-hover);
-  background: var(--cyber-color-menu-selected-bg);
-}
-
-.cyber-nav-link::after {
-  content: '';
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--cyber-color-primary);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s ease;
-}
-
-.cyber-nav-link[data-active='true']::after {
-  transform: scaleX(1);
-}
-
-/* ===== Page switch (Resume / Portfolio) ===== */
-.cyber-page-switch {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 2px;
-  box-sizing: border-box;
-  height: 30px;
-  padding: 2px;
-  border-radius: 999px;
-  border: 1px solid var(--cyber-color-border);
-  background: var(--cyber-color-bg-container);
-}
-
-.cyber-page-switch-link {
-  display: inline-flex;
-  align-items: center;
-  height: 100%;
-  padding: 0 10px;
-  border-radius: 999px;
-  line-height: 1;
-  color: var(--cyber-color-text-secondary);
-  white-space: nowrap;
-  transition: color 0.2s ease, background-color 0.2s ease;
-}
-
-.cyber-page-switch-link:hover {
-  color: var(--cyber-color-primary-hover);
-}
-
-.cyber-page-switch-link[data-active='true'] {
-  color: var(--cyber-color-primary-hover);
-  background: var(--cyber-color-menu-selected-bg);
-}
-
 /* ===== Section anchors =====
-   offset เดียว = Header 64px + ระยะหายใจ 20px = 84px
-   (ใช้กับทั้ง scrollIntoView และการ jump ตาม hash) */
+   ไม่มี Sticky Header แล้ว — เหลือระยะหายใจเล็กน้อยสำหรับการ jump ตาม hash */
 .cyber-section {
-  scroll-margin-top: 84px;
+  scroll-margin-top: 24px;
 }
 
 /* ===== Tag hover ===== */
@@ -229,25 +167,8 @@ a {
   box-shadow: 0 0 12px var(--cyber-color-primary-glow);
 }
 
-/* ===== Drawer nav ===== */
-.cyber-drawer-link {
-  display: block;
-  padding: 14px 16px;
-  border-radius: 8px;
-  border: 1px solid var(--cyber-color-border);
-  color: var(--cyber-color-text);
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-}
-
-.cyber-drawer-link:hover,
-.cyber-drawer-link[data-active='true'] {
-  border-color: var(--cyber-color-primary);
-  background: var(--cyber-color-menu-selected-bg);
-  color: var(--cyber-color-primary-hover);
-}
-
 /* =====================================================================
-   PRINT / SAVE AS PDF (A4) — พื้นขาว-ดำ, ซ่อน Header/ปุ่ม/Glow
+   PRINT / SAVE AS PDF (A4) — พื้นขาว-ดำ, ซ่อนปุ่ม/Glow
    หมายเหตุ: สีขาว-ดำใน @media print เป็นค่าสำหรับงานพิมพ์โดยเฉพาะ
    (หน้าจอยังใช้ AntD Design Token 100% ตามเดิม)
    ===================================================================== */
@@ -267,8 +188,7 @@ a {
     min-height: auto;
   }
 
-  /* ซ่อน Header, ปุ่มทั้งหมด (Download/Copy/Back to top), Glow และ Animation */
-  .ant-layout-header,
+  /* ซ่อนปุ่มทั้งหมด (Download/Copy/Back to top), Glow และ Animation */
   .cyber-hero-glow,
   button,
   .ant-btn {
