@@ -26,7 +26,7 @@ const SCROLL_SETTLE_MS = 900;
 export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems, currentPage }) => {
   const { token } = theme.useToken();
   const screens = Grid.useBreakpoint();
-  const isMobile = !screens.md;
+  const isMobile = !screens.lg;
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeKey, setActiveKey] = useState<string>(navItems[0]?.key ?? 'about');
@@ -148,6 +148,7 @@ export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems, current
         to="/"
         className="cyber-page-switch-link"
         data-active={currentPage === 'resume'}
+        aria-current={currentPage === 'resume' ? 'page' : undefined}
         style={{
           fontFamily: token.fontFamilyCode,
           fontSize: token.fontSizeSM,
@@ -159,6 +160,7 @@ export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems, current
         to="/portfolio"
         className="cyber-page-switch-link"
         data-active={currentPage === 'portfolio'}
+        aria-current={currentPage === 'portfolio' ? 'page' : undefined}
         style={{
           fontFamily: token.fontFamilyCode,
           fontSize: token.fontSizeSM,
@@ -185,13 +187,16 @@ export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems, current
         WebkitBackdropFilter: 'blur(12px)',
         borderBottom: `1px solid ${token.colorBorder}`,
         paddingInline: isMobile ? token.paddingMD : undefined,
+        boxSizing: 'border-box',
+        maxWidth: '100%',
+        overflowX: 'clip',
       }}
     >
       <a
         href={homeHref}
         onClick={(event) => handleNavClick(event, homeHref, navItems[0]?.key)}
         aria-label="Back to top"
-        style={{ display: 'inline-flex', alignItems: 'center' }}
+        style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}
       >
         <Typography.Text
           strong
@@ -213,13 +218,17 @@ export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems, current
           style={{
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'flex-end',
             gap: token.marginMD,
+            minWidth: 0,
+            flexShrink: 1,
           }}
         >
-          <nav aria-label="Main navigation">
+          <nav aria-label="Main navigation" style={{ minWidth: 0 }}>
             <ul
               style={{
                 display: 'flex',
+                flexWrap: 'nowrap',
                 alignItems: 'center',
                 gap: token.marginXXS,
                 listStyle: 'none',

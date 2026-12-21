@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button, Card, Col, Row, Tag, theme, Typography } from 'antd';
 import { ArrowUpRight, Boxes, Briefcase, Layers, Mail } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import resumeData from '../../../data/resumeData';
 import portfolioData from '../../../data/portfolioData';
 import type { MetricIconKey } from '../../../data/resumeData';
@@ -17,6 +17,7 @@ const metricIcons: Record<MetricIconKey, React.ReactNode> = {
 
 export const Hero: React.FC = () => {
   const { token } = theme.useToken();
+  const navigate = useNavigate();
   const { personal, metrics } = resumeData;
   const { profile } = portfolioData;
 
@@ -102,11 +103,14 @@ export const Hero: React.FC = () => {
             marginBottom: token.marginXL,
           }}
         >
-          <Link to="/resume">
-            <Button type="primary" size="large" icon={<ArrowUpRight size={18} />}>
-              View Resume
-            </Button>
-          </Link>
+          <Button
+            type="primary"
+            size="large"
+            icon={<ArrowUpRight size={18} />}
+            onClick={() => navigate('/resume')}
+          >
+            View Resume
+          </Button>
 
           <Button
             size="large"

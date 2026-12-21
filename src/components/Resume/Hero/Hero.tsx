@@ -12,7 +12,7 @@ import {
   Phone,
   Boxes,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import type { HighlightMetric, MetricIconKey, PersonalInfo } from '../../../data/resumeData';
 import { withAlpha } from '../../../styles/styleUtils';
 import { GitHubIcon, LinkedInIcon } from '../shared/BrandIcons/BrandIcons';
@@ -36,6 +36,7 @@ type CopyKey = 'location' | 'phone' | 'email';
 export const Hero: React.FC<HeroProps> = ({ personal, summary, coreTechTags, metrics }) => {
   const { token } = theme.useToken();
   const { message } = App.useApp();
+  const navigate = useNavigate();
   const [copiedKey, setCopiedKey] = useState<CopyKey | null>(null);
 
   const handleCopy = useCallback(
@@ -290,11 +291,13 @@ export const Hero: React.FC<HeroProps> = ({ personal, summary, coreTechTags, met
                   Download Resume (PDF)
                 </Button>
 
-                <Link to="/portfolio">
-                  <Button size="large" icon={<ArrowUpRight size={18} />}>
-                    View Portfolio
-                  </Button>
-                </Link>
+                <Button
+                  size="large"
+                  icon={<ArrowUpRight size={18} />}
+                  onClick={() => navigate('/portfolio')}
+                >
+                  View Portfolio
+                </Button>
               </div>
             </Card>
           </Col>
