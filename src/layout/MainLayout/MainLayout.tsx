@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
 import { Layout, theme } from 'antd';
+import { useLocation } from 'react-router-dom';
 import Header from '../Header/Header';
 import resumeData from '../../data/resumeData';
+import portfolioData from '../../data/portfolioData';
 import { withAlpha } from '../../styles/styleUtils';
 
 const { Content } = Layout;
@@ -17,7 +19,17 @@ interface MainLayoutProps {
  */
 export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const { token } = theme.useToken();
-  const { personal, navItems } = resumeData;
+  const { pathname } = useLocation();
+  const { personal } = resumeData;
+
+  const isPortfolio = pathname.startsWith('/portfolio');
+  const currentPage: 'resume' | 'portfolio' = isPortfolio ? 'portfolio' : 'resume';
+  const navItems = isPortfolio ? portfolioData.navItems : resumeData.navItems;
+
+  // เปลี่ยนหน้า (Resume <-> Portfolio) ให้เลื่อนขึ้นด้านบนสุดเสมอ
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -53,7 +65,12 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
         background: token.colorBgLayout,
       }}
     >
-      <Header brandLogoText={personal.brandLogoText} navItems={navItems} />
+      <Header
+        key={currentPage}
+        brandLogoText={personal.brandLogoText}
+        navItems={navItems}
+        currentPage={currentPage}
+      />
       <Content
         style={{
           width: '100%',

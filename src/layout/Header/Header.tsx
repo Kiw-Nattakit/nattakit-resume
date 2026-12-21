@@ -1,66 +1,172 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Drawer, Grid, Layout, theme, Typography } from 'antd';
 import { Menu as MenuIcon, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { NavItem } from '../../data/resumeData';
 import { withAlpha } from '../../styles/styleUtils';
 
 const { Header: AntHeader } = Layout;
 
+type PageKey = 'resume' | 'portfolio';
+
 interface HeaderProps {
   brandLogoText: string;
   navItems: NavItem[];
+  currentPage: PageKey;
 }
 
 // ตรงกับ offset ของ .cyber-section { scroll-margin-top: 84px } (Header 64px + 20px gap)
 const SCROLL_OFFSET = 84;
+// กันค่า pixel เศษหลัง smooth scroll (browser อาจหยุดที่ 84.xx px แล้วถ้าเช็ค top <= 84 เป๊ะ ๆ
+// จะไม่ผ่าน ทำให้เมนูค้างเป็นหัวข้อก่อนหน้า)
+const SCROLL_TOLERANCE = 12;
+// เวลารอให้ smooth scroll จบ แล้วคำนวณ active key ซ้ำอีกครั้ง
+const SCROLL_SETTLE_MS = 900;
 
-export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems }) => {
+export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems, currentPage }) => {
   const { token } = theme.useToken();
   const screens = Grid.useBreakpoint();
   const isMobile = !screens.md;
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeKey, setActiveKey] = useState<string>(navItems[0]?.key ?? 'about');
+  const pendingKeyRef = useRef<string | null>(null);
+  const settleTimerRef = useRef<number | null>(null);
+
+  // คำนวณเมนูที่ Active จากตำแหน่ง Scroll จริง
+  const resolveActiveKey = useCallback((): string => {
+    const fallback = navItems[0]?.key ?? 'about';
+    const doc = document.documentElement;
+    const isAtBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 4;
+
+    // ถ้าเลื่อนสุดหน้าแล้ว ให้หัวข้อสุดท้ายเป็น Active เสมอ
+    // (แก้กรณี Section ท้าย ๆ ไม่สามารถเลื่อนขึ้นไปชิด Header ได้)
+    if (isAtBottom) {
+      return navItems[navItems.length - 1]?.key ?? fallback;
+    }
+
+    let current = fallback;
+    for (const item of navItems) {
+      const targetId = item.href.replace('#', '');
+      const element = document.getElementById(targetId);
+      if (!element) continue;
+
+      if (Math.ceil(element.getBoundingClientRect().top) <= SCROLL_OFFSET + SCROLL_TOLERANCE) {
+        current = item.key;
+      }
+    }
+
+    return current;
+  }, [navItems]);
 
   // Scroll spy — อัปเดตเมนูที่ Active ตามตำแหน่ง Section
   useEffect(() => {
-    const handleScroll = (): void => {
-      let current = navItems[0]?.key ?? 'about';
+    const syncFromScroll = (): void => {
+      const pending = pendingKeyRef.current;
 
-      for (const item of navItems) {
-        const targetId = item.href.replace('#', '');
-        const element = document.getElementById(targetId);
-        if (!element) continue;
+      // ระหว่าง smooth scroll จากการกดเมนู: ล็อกเมนูที่เพิ่งกดไว้ก่อน
+      // จนกว่า Section ปลายทางจะเลื่อนมาถึง (หรือเลื่อนสุดหน้า)
+      if (pending) {
+        const pendingItem = navItems.find((item) => item.key === pending);
+        const element = pendingItem
+          ? document.getElementById(pendingItem.href.replace('#', ''))
+          : null;
+        const doc = document.documentElement;
+        const isAtBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 4;
+        const reached =
+          !element ||
+          isAtBottom ||
+          Math.ceil(element.getBoundingClientRect().top) <= SCROLL_OFFSET + SCROLL_TOLERANCE;
 
-        if (element.getBoundingClientRect().top - SCROLL_OFFSET <= 0) {
-          current = item.key;
+        if (!reached) {
+          setActiveKey(pending);
+          return;
         }
+        pendingKeyRef.current = null;
       }
 
-      setActiveKey(current);
+      setActiveKey(resolveActiveKey());
     };
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [navItems]);
+    const rafId = window.requestAnimationFrame(syncFromScroll);
+    window.addEventListener('scroll', syncFromScroll, { passive: true });
+    window.addEventListener('resize', syncFromScroll);
 
-  const handleNavigate = useCallback((href: string) => {
-    const targetId = href.replace('#', '');
-    const element = document.getElementById(targetId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.history.replaceState(null, '', href);
-    }
-    setDrawerOpen(false);
-  }, []);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', syncFromScroll);
+      window.removeEventListener('resize', syncFromScroll);
+      if (settleTimerRef.current !== null) {
+        window.clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
+      }
+    };
+  }, [navItems, resolveActiveKey]);
+
+  const handleNavigate = useCallback(
+    (href: string, key?: string) => {
+      const targetId = href.replace('#', '');
+      const element = document.getElementById(targetId);
+
+      if (key) {
+        pendingKeyRef.current = key;
+        setActiveKey(key);
+      }
+
+      if (settleTimerRef.current !== null) {
+        window.clearTimeout(settleTimerRef.current);
+      }
+
+      // หลัง smooth scroll จบ ให้คำนวณ active key ซ้ำอีกครั้ง (กัน rounding / event ตกหล่น)
+      settleTimerRef.current = window.setTimeout(() => {
+        pendingKeyRef.current = null;
+        setActiveKey(resolveActiveKey());
+      }, SCROLL_SETTLE_MS);
+
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.history.replaceState(null, '', href);
+      }
+      setDrawerOpen(false);
+    },
+    [resolveActiveKey],
+  );
 
   const handleNavClick = useCallback(
-    (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    (event: React.MouseEvent<HTMLAnchorElement>, href: string, key?: string) => {
       event.preventDefault();
-      handleNavigate(href);
+      handleNavigate(href, key);
     },
     [handleNavigate],
+  );
+
+  const homeHref = navItems[0]?.href ?? '#about';
+
+  const renderPageSwitch = (): React.ReactNode => (
+    <div className="cyber-page-switch" role="navigation" aria-label="Switch page">
+      <Link
+        to="/"
+        className="cyber-page-switch-link"
+        data-active={currentPage === 'resume'}
+        style={{
+          fontFamily: token.fontFamilyCode,
+          fontSize: token.fontSizeSM,
+        }}
+      >
+        Resume
+      </Link>
+      <Link
+        to="/portfolio"
+        className="cyber-page-switch-link"
+        data-active={currentPage === 'portfolio'}
+        style={{
+          fontFamily: token.fontFamilyCode,
+          fontSize: token.fontSizeSM,
+        }}
+      >
+        Portfolio
+      </Link>
+    </div>
   );
 
   return (
@@ -82,8 +188,8 @@ export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems }) => {
       }}
     >
       <a
-        href="#about"
-        onClick={(event) => handleNavClick(event, '#about')}
+        href={homeHref}
+        onClick={(event) => handleNavClick(event, homeHref, navItems[0]?.key)}
         aria-label="Back to top"
         style={{ display: 'inline-flex', alignItems: 'center' }}
       >
@@ -103,35 +209,44 @@ export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems }) => {
       </a>
 
       {!isMobile && (
-        <nav aria-label="Main navigation">
-          <ul
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: token.marginXXS,
-              listStyle: 'none',
-              margin: 0,
-              padding: 0,
-            }}
-          >
-            {navItems.map((item) => (
-              <li key={item.key}>
-                <a
-                  className="cyber-nav-link"
-                  data-active={activeKey === item.key}
-                  href={item.href}
-                  onClick={(event) => handleNavClick(event, item.href)}
-                  style={{
-                    fontFamily: token.fontFamilyCode,
-                    fontSize: token.fontSizeSM,
-                  }}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: token.marginMD,
+          }}
+        >
+          <nav aria-label="Main navigation">
+            <ul
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: token.marginXXS,
+                listStyle: 'none',
+                margin: 0,
+                padding: 0,
+              }}
+            >
+              {navItems.map((item) => (
+                <li key={item.key}>
+                  <a
+                    className="cyber-nav-link"
+                    data-active={activeKey === item.key}
+                    href={item.href}
+                    onClick={(event) => handleNavClick(event, item.href, item.key)}
+                    style={{
+                      fontFamily: token.fontFamilyCode,
+                      fontSize: token.fontSizeSM,
+                    }}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {renderPageSwitch()}
+        </div>
       )}
 
       {isMobile && (
@@ -191,7 +306,7 @@ export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems }) => {
                   className="cyber-drawer-link"
                   data-active={activeKey === item.key}
                   href={item.href}
-                  onClick={(event) => handleNavClick(event, item.href)}
+                  onClick={(event) => handleNavClick(event, item.href, item.key)}
                   style={{
                     fontFamily: token.fontFamilyCode,
                     fontSize: token.fontSize,
@@ -203,6 +318,57 @@ export const Header: React.FC<HeaderProps> = ({ brandLogoText, navItems }) => {
             ))}
           </ul>
         </nav>
+
+        <div
+          style={{
+            marginTop: token.marginLG,
+            paddingTop: token.marginMD,
+            borderTop: `1px solid ${token.colorBorder}`,
+          }}
+        >
+          <Typography.Text
+            style={{
+              display: 'block',
+              marginBottom: token.marginSM,
+              fontFamily: token.fontFamilyCode,
+              fontSize: token.fontSizeSM,
+              letterSpacing: '0.08em',
+              color: token.colorTextTertiary,
+            }}
+          >
+            SWITCH PAGE
+          </Typography.Text>
+          <div style={{ display: 'flex', gap: token.marginSM }}>
+            <Link
+              to="/"
+              className="cyber-drawer-link"
+              data-active={currentPage === 'resume'}
+              onClick={() => setDrawerOpen(false)}
+              style={{
+                flex: 1,
+                textAlign: 'center',
+                fontFamily: token.fontFamilyCode,
+                fontSize: token.fontSizeSM,
+              }}
+            >
+              Resume
+            </Link>
+            <Link
+              to="/portfolio"
+              className="cyber-drawer-link"
+              data-active={currentPage === 'portfolio'}
+              onClick={() => setDrawerOpen(false)}
+              style={{
+                flex: 1,
+                textAlign: 'center',
+                fontFamily: token.fontFamilyCode,
+                fontSize: token.fontSizeSM,
+              }}
+            >
+              Portfolio
+            </Link>
+          </div>
+        </div>
       </Drawer>
     </AntHeader>
   );

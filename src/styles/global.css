@@ -166,6 +166,33 @@ a {
   transform: scaleX(1);
 }
 
+/* ===== Page switch (Resume / Portfolio) ===== */
+.cyber-page-switch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--cyber-color-border);
+}
+
+.cyber-page-switch-link {
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: var(--cyber-color-text-secondary);
+  white-space: nowrap;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.cyber-page-switch-link:hover {
+  color: var(--cyber-color-primary-hover);
+}
+
+.cyber-page-switch-link[data-active='true'] {
+  color: var(--cyber-color-primary-hover);
+  background: var(--cyber-color-menu-selected-bg);
+}
+
 /* ===== Section anchors =====
    offset เดียว = Header 64px + ระยะหายใจ 20px = 84px
    (ใช้กับทั้ง scrollIntoView และการ jump ตาม hash) */

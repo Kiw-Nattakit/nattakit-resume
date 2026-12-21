@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { App, Button, Card, Col, Row, Tag, theme, Tooltip, Typography } from 'antd';
 import {
+  ArrowUpRight,
   Briefcase,
   Check,
   Copy,
@@ -11,6 +12,7 @@ import {
   Phone,
   Boxes,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { HighlightMetric, MetricIconKey, PersonalInfo } from '../../../data/resumeData';
 import { withAlpha } from '../../../styles/styleUtils';
 import { GitHubIcon, LinkedInIcon } from '../shared/BrandIcons/BrandIcons';
@@ -270,16 +272,30 @@ export const Hero: React.FC<HeroProps> = ({ personal, summary, coreTechTags, met
                 ))}
               </div>
 
-              <Button
-                type="primary"
-                size="large"
-                href={resumePdfUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                icon={<Download size={18} />}
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: token.marginSM,
+                }}
               >
-                Download Resume (PDF)
-              </Button>
+                <Button
+                  type="primary"
+                  size="large"
+                  href={resumePdfUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  icon={<Download size={18} />}
+                >
+                  Download Resume (PDF)
+                </Button>
+
+                <Link to="/portfolio">
+                  <Button size="large" icon={<ArrowUpRight size={18} />}>
+                    View Portfolio
+                  </Button>
+                </Link>
+              </div>
             </Card>
           </Col>
 
