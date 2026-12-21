@@ -1,6 +1,6 @@
 import React from 'react';
-import { Drawer, Tag, theme, Typography } from 'antd';
-import { ArrowDown, Lock } from 'lucide-react';
+import { Button, Drawer, Tag, theme, Typography } from 'antd';
+import { ArrowDown, Clock, ExternalLink, Lock } from 'lucide-react';
 import type { CaseStudy } from '../../../data/portfolioData';
 import { withAlpha } from '../../../styles/styleUtils';
 
@@ -91,21 +91,49 @@ export const ProjectCaseStudy: React.FC<ProjectCaseStudyProps> = ({
     >
       {caseStudy && (
         <div>
-          {caseStudy.confidential && (
-            <Tag
-              icon={<Lock size={12} style={{ marginRight: 4, verticalAlign: '-2px' }} />}
+          {(caseStudy.confidential || caseStudy.status === 'in-progress') && (
+            <div
               style={{
-                fontFamily: token.fontFamilyCode,
-                fontSize: token.fontSizeSM,
-                color: token.colorWarning,
-                background: withAlpha(token.colorWarning, 0.12),
-                borderColor: withAlpha(token.colorWarning, 0.35),
-                borderRadius: token.borderRadius,
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: token.marginXS,
                 marginBottom: token.marginMD,
               }}
             >
-              Confidential / Anonymized case study
-            </Tag>
+              {caseStudy.confidential && (
+                <Tag
+                  icon={<Lock size={12} style={{ marginRight: 4, verticalAlign: '-2px' }} />}
+                  style={{
+                    fontFamily: token.fontFamilyCode,
+                    fontSize: token.fontSizeSM,
+                    color: token.colorWarning,
+                    background: withAlpha(token.colorWarning, 0.12),
+                    borderColor: withAlpha(token.colorWarning, 0.35),
+                    borderRadius: token.borderRadius,
+                    marginInlineEnd: 0,
+                  }}
+                >
+                  Confidential / Anonymized case study
+                </Tag>
+              )}
+
+              {caseStudy.status === 'in-progress' && (
+                <Tag
+                  icon={<Clock size={12} style={{ marginRight: 4, verticalAlign: '-2px' }} />}
+                  style={{
+                    fontFamily: token.fontFamilyCode,
+                    fontSize: token.fontSizeSM,
+                    color: token.colorInfo,
+                    background: withAlpha(token.colorInfo, 0.12),
+                    borderColor: withAlpha(token.colorInfo, 0.35),
+                    borderRadius: token.borderRadius,
+                    marginInlineEnd: 0,
+                  }}
+                >
+                  In Progress — active development
+                </Tag>
+              )}
+            </div>
           )}
 
           <Typography.Title
@@ -156,6 +184,20 @@ export const ProjectCaseStudy: React.FC<ProjectCaseStudyProps> = ({
               {caseStudy.period}
             </span>
           </div>
+
+          {caseStudy.repoUrl && (
+            <div style={{ marginBottom: token.marginLG }}>
+              <Button
+                type="primary"
+                href={caseStudy.repoUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                icon={<ExternalLink size={16} />}
+              >
+                View Repository on GitHub
+              </Button>
+            </div>
+          )}
 
           <CaseStudySection label="Problem" accentColor={token.colorInfo}>
             <Typography.Paragraph
@@ -330,7 +372,10 @@ export const ProjectCaseStudy: React.FC<ProjectCaseStudyProps> = ({
             </div>
           </CaseStudySection>
 
-          <CaseStudySection label="Results" accentColor={token.colorInfo}>
+          <CaseStudySection
+            label={caseStudy.status === 'in-progress' ? 'Current Progress' : 'Results'}
+            accentColor={token.colorInfo}
+          >
             <ul style={listStyle}>
               {caseStudy.results.map((item, index) => (
                 <li key={`result-${index}`}>{item}</li>

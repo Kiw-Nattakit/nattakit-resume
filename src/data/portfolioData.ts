@@ -34,6 +34,10 @@ export interface CaseStudy {
   teamSize: string;
   period: string;
   confidential: boolean;
+  /** ไม่ระบุ = completed; ระบุ 'in-progress' เพื่อแสดง badge และหัวข้อ Current Progress */
+  status?: 'completed' | 'in-progress';
+  /** ลิงก์ repo สาธารณะ (ถ้ามี) */
+  repoUrl?: string;
   summary: string;
   problem: string;
   approach: string[];
@@ -124,6 +128,78 @@ export const portfolioData: PortfolioData = {
         'Modular and maintainable enterprise backend logic built for evolving requirements.',
         'Clear separation of concerns between domain rules, use cases, and infrastructure.',
         'Backend services supporting both corporate and mass-market user flows.',
+      ],
+    },
+    {
+      id: 'cs-erp-be',
+      title: 'ERP Central API — Rust DDD Backend',
+      subtitle: 'Modular Domain-Driven Design rewrite of an enterprise ERP backend',
+      role: 'Solo Backend Developer',
+      teamSize: 'Solo Developer',
+      period: '2026 — Present',
+      confidential: false,
+      status: 'in-progress',
+      repoUrl: 'https://github.com/Kiw-Nattakit/erp-be',
+      summary:
+        'Public Rust backend for an enterprise ERP system, currently in active development. Rebuilds ERP modules — originally implemented with PHP (CodeIgniter) — as a modular Rust workspace applying Domain-Driven Design, Axum, SeaORM and PostgreSQL.',
+      problem:
+        'ERP modules originally built with PHP (CodeIgniter) needed a modern, maintainable backend foundation where business rules stay independent of frameworks, HTTP handlers and database details as the system grows.',
+      approach: [
+        'Structured the backend as a Rust Cargo workspace with one crate per ERP module (Inventory, Warehouse, SKU, Supplier, Purchase, Transfer, Service Job, Data Center, HRM, Users) plus a shared common crate.',
+        'Applied 4-layer DDD inside each module: domain, application, infrastructure and presentation.',
+        'Exposed the modules through a single Axum REST API with an OpenAPI contract (openapi.yaml) and consistent error handling.',
+        'Persisted data with SeaORM on PostgreSQL and versioned schema changes with 30+ migrations applied automatically on startup.',
+        'Secured the API with JWT authentication, PBKDF2-HMAC-SHA256 password hashing and role-based module access.',
+        'Added Docker Compose (PostgreSQL 16 + API) and GitHub Actions CI (fmt, clippy -D warnings, tests, migration boot and smoke tests).',
+      ],
+      challenges: [
+        {
+          challenge:
+            'The ERP domain spans many bounded contexts (inventory, purchasing, service job orders, HRM, users) that must evolve independently.',
+          solution:
+            'Split the backend into a multi-crate Cargo workspace so each module owns its own domain, application, infrastructure and presentation layers.',
+        },
+        {
+          challenge:
+            'Keeping the database schema consistent while business rules matured across modules.',
+          solution:
+            'Versioned every schema change with SeaORM migrations (30+ files) and added CI that boots the API against fresh PostgreSQL 16 to verify migrations plus smoke flows.',
+        },
+        {
+          challenge:
+            'Building a secure multi-module enterprise API while still in active development.',
+          solution:
+            'Introduced JWT auth, PBKDF2 password hashing and role-based module permissions early so new modules plug into the same security model.',
+        },
+      ],
+      architecture: [
+        'Cargo workspace — one crate per bounded context plus a shared common crate.',
+        'Domain layer — entities, value objects, domain errors, repository traits (pure Rust per module).',
+        'Application layer — services/use cases and DTOs orchestrating business workflows.',
+        'Infrastructure layer — SeaORM entities, PostgreSQL repositories, and versioned migrations.',
+        'Presentation layer — Axum REST handlers and routing, documented with an OpenAPI contract.',
+      ],
+      architectureLayers: [
+        { name: 'Presentation', detail: 'Axum REST handlers, routing, OpenAPI contract' },
+        { name: 'Application', detail: 'Module services/use cases and DTOs' },
+        { name: 'Domain', detail: 'Entities, value objects, domain errors, repository traits (pure Rust)' },
+        { name: 'Infrastructure', detail: 'SeaORM entities/repositories, PostgreSQL, 30+ migrations' },
+      ],
+      techStack: [
+        'Rust',
+        'Axum',
+        'SeaORM',
+        'PostgreSQL',
+        'JWT Auth',
+        'OpenAPI',
+        'Docker',
+        'GitHub Actions',
+      ],
+      results: [
+        'Public Cargo workspace with 10 domain modules + shared common crate in active development.',
+        '30+ versioned migrations covering inventory, warehouse, purchasing, transfer, service job orders, HRM and users.',
+        'REST API with JWT authentication, role-based module access and an OpenAPI contract.',
+        'Docker Compose stack (PostgreSQL 16 + API) and GitHub Actions pipeline for fmt, clippy, tests, migration boot and smoke tests.',
       ],
     },
     {

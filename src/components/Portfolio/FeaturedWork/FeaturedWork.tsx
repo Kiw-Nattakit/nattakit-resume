@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Card, Col, Row, Tag, theme, Typography } from 'antd';
-import { ArrowUpRight, Lock, Users } from 'lucide-react';
+import { ArrowUpRight, Clock, ExternalLink, Lock, Users } from 'lucide-react';
 import portfolioData from '../../../data/portfolioData';
 import type { CaseStudy } from '../../../data/portfolioData';
 import { withAlpha } from '../../../styles/styleUtils';
@@ -18,7 +18,7 @@ export const FeaturedWork: React.FC = () => {
 
       <Row gutter={[token.marginMD, token.marginMD]} align="stretch">
         {caseStudies.map((caseStudy) => (
-          <Col xs={24} md={12} xl={8} key={caseStudy.id}>
+          <Col xs={24} md={12} key={caseStudy.id}>
             <Card className="cyber-card" style={{ height: '100%' }}>
               <div
                 style={{
@@ -43,6 +43,23 @@ export const FeaturedWork: React.FC = () => {
                     }}
                   >
                     Confidential / Enterprise
+                  </Tag>
+                )}
+
+                {caseStudy.status === 'in-progress' && (
+                  <Tag
+                    icon={<Clock size={12} style={{ marginRight: 4, verticalAlign: '-2px' }} />}
+                    style={{
+                      fontFamily: token.fontFamilyCode,
+                      fontSize: token.fontSizeSM,
+                      color: token.colorInfo,
+                      background: withAlpha(token.colorInfo, 0.12),
+                      borderColor: withAlpha(token.colorInfo, 0.35),
+                      borderRadius: token.borderRadius,
+                      marginInlineEnd: 0,
+                    }}
+                  >
+                    In Progress
                   </Tag>
                 )}
 
@@ -121,16 +138,39 @@ export const FeaturedWork: React.FC = () => {
                 ))}
               </div>
 
-              <Button
-                type="link"
-                size="large"
-                onClick={() => setSelected(caseStudy)}
-                icon={<ArrowUpRight size={16} />}
-                iconPosition="end"
-                style={{ paddingInline: 0 }}
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: token.marginSM,
+                }}
               >
-                Read Case Study
-              </Button>
+                <Button
+                  type="link"
+                  size="large"
+                  onClick={() => setSelected(caseStudy)}
+                  icon={<ArrowUpRight size={16} />}
+                  iconPosition="end"
+                  style={{ paddingInline: 0 }}
+                >
+                  Read Case Study
+                </Button>
+
+                {caseStudy.repoUrl && (
+                  <Button
+                    type="link"
+                    size="large"
+                    href={caseStudy.repoUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    icon={<ExternalLink size={14} />}
+                    style={{ paddingInline: 0 }}
+                  >
+                    View Repository
+                  </Button>
+                )}
+              </div>
             </Card>
           </Col>
         ))}
