@@ -171,16 +171,22 @@ a {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  gap: 4px;
-  padding: 4px;
+  gap: 2px;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 2px;
   border-radius: 999px;
   border: 1px solid var(--cyber-color-border);
   background: var(--cyber-color-bg-container);
 }
 
 .cyber-page-switch-link {
-  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 10px;
   border-radius: 999px;
+  line-height: 1;
   color: var(--cyber-color-text-secondary);
   white-space: nowrap;
   transition: color 0.2s ease, background-color 0.2s ease;
